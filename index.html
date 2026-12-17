@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<!-- 좋은나무교회 2026-12-24 성탄 행사 포토부스 v1.0 — 자체 완결형 단일 HTML (외부 스크립트/API/폰트 없음)
-     필요 파일: photobooth-index.html + ./assets/frame-green.png -->
+<!-- 좋은나무교회 2026-12-24 성탄 행사 포토부스 v1.1 — 자체 완결형 단일 HTML (외부 스크립트/API/폰트 없음)
+     필요 파일: photobooth-index.html + ./assets/frame-white.png · frame-green.png · frame-burgundy.png -->
 <html lang="ko">
 <head>
   <meta charset="utf-8">
@@ -14,8 +14,9 @@
   <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAxMDAgMTAwJz48cmVjdCB3aWR0aD0nMTAwJyBoZWlnaHQ9JzEwMCcgcng9JzIyJyBmaWxsPScjRkZGOEVBJy8+PHBvbHlnb24gZmlsbD0nI0M5QTIyNycgcG9pbnRzPSc1MCwxMiA2MS44LDQ0LjIgOTYsNDQuMiA2OC40LDY0LjYgNzkuNCw5OCA1MCw3Ny44IDIwLjYsOTggMzEuNiw2NC42IDQsNDQuMiAzOC4yLDQ0LjInLz48L3N2Zz4=">
   <style>
 /* ==========================================================================
-   좋은나무교회 2026 성탄 포토부스 — v1.0 화면 스타일
+   좋은나무교회 2026 성탄 포토부스 — v1.1 화면 스타일
    아이패드 사파리(세로·가로) 우선. 외부 리소스 없음.
+   v1.1: 결과 화면에 색감 필터 8종 · 프레임 3종 선택 칩 추가
    ========================================================================== */
 
 :root {
@@ -765,7 +766,7 @@ button:focus-visible {
   width: auto;
   height: auto;
   max-width: 100%;
-  max-height: min(60dvh, 640px);
+  max-height: min(54dvh, 620px);
   border-radius: 4px;
   background: #FFFFFF;
   box-shadow: 0 16px 44px rgba(31, 90, 60, 0.22);
@@ -775,7 +776,7 @@ button:focus-visible {
 
 .result-actions {
   width: 100%;
-  max-width: 440px;
+  max-width: 640px;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -783,6 +784,152 @@ button:focus-visible {
 
 .result-actions .btn {
   min-height: 56px;
+}
+
+/* ---------- 결과 화면: 색감 필터 8종 · 프레임 3종 선택 ---------- */
+.result-options {
+  width: 100%;
+  padding: 10px 12px 8px;
+  border-radius: 20px;
+  background: #FFFFFF;
+  border: 2px solid var(--green-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.opt-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.opt-label {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--green);
+}
+
+.opt-label-soft {
+  margin-left: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.opt-chips {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.opt-chips-frame {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.opt-chips-frame .opt-chip {
+  flex-direction: row;
+  gap: 8px;
+  min-height: 56px;
+  font-size: 13px;
+}
+
+.opt-chips-frame .opt-chip .swatch {
+  width: 26px;
+  height: 34px;
+  border-radius: 6px;
+}
+
+.result-btn-row {
+  display: flex;
+  gap: 8px;
+}
+
+.result-btn-row .btn {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 14px 10px;
+}
+
+.opt-chip {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 78px;
+  padding: 6px 3px;
+  border-radius: 14px;
+  border: 2px solid #E3E9E5;
+  background: #FAFBFA;
+  color: #3B4A42;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  transition: transform 0.08s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.opt-chip span {
+  word-break: keep-all;
+}
+
+.opt-chip img {
+  display: block;
+  width: 40px;
+  height: 53px;
+  border-radius: 6px;
+  object-fit: cover;
+  background: #E9EDEA;
+}
+
+.opt-chip .swatch {
+  display: block;
+  width: 44px;
+  height: 56px;
+  border-radius: 8px;
+  border: 2px solid #D9DEDB;
+}
+
+.swatch-white {
+  background: #FFFFFF;
+}
+
+.swatch-green {
+  background: #1F5A3C;
+  border-color: #1F5A3C;
+}
+
+.swatch-burgundy {
+  background: #7A1F2B;
+  border-color: #7A1F2B;
+}
+
+.opt-chip.on {
+  border-color: var(--green);
+  background: var(--green-soft);
+  color: var(--green);
+  box-shadow: 0 0 0 3px rgba(31, 90, 60, 0.14);
+}
+
+.opt-chip:active {
+  transform: scale(0.97);
+}
+
+.opt-chip:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.opt-status {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  text-align: center;
 }
 
 /* 가로 아이패드: 미리보기 왼쪽 · 버튼 오른쪽 */
@@ -799,11 +946,20 @@ button:focus-visible {
   }
 
   #result-img {
-    max-height: min(84dvh, 820px);
+    max-height: min(80dvh, 780px);
   }
 
   .result-actions {
     width: min(360px, 34vw);
+  }
+
+  /* 가로: 좁은 오른쪽 열에 맞춰 필터 칩을 4×2로 */
+  .opt-chips {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .result-btn-row {
+    flex-direction: column;
   }
 }
 
@@ -925,7 +1081,7 @@ button:focus-visible {
       </div>
     </div>
 
-    <p class="start-foot">v1.0.0 · 사진은 이 기기 안에서만 처리되고 밖으로 전송되지 않아요.</p>
+    <p class="start-foot">v1.1.0 · 사진은 이 기기 안에서만 처리되고 밖으로 전송되지 않아요.</p>
     <input id="upload-input" type="file" accept="image/*" multiple hidden>
   </section>
 
@@ -980,7 +1136,7 @@ button:focus-visible {
   </section>
 
   <!-- =========================================================================
-       4. 결과 화면 — 1200×1800 합성 결과 <img> · 저장/공유 · 4×6 인쇄
+       4. 결과 화면 — 1200×1800 합성 결과 <img> · 색감 8종/프레임 3종 · 저장/공유 · 4×6 인쇄
        ========================================================================= -->
   <section id="screen-result" class="screen" aria-label="결과 화면" aria-hidden="true">
     <div class="result-wrap">
@@ -992,10 +1148,24 @@ button:focus-visible {
       </div>
 
       <div class="result-actions">
+        <div id="result-options" class="result-options">
+          <div class="opt-group">
+            <p class="opt-label">사진 색감<span class="opt-label-soft">8종</span></p>
+            <div id="filter-chips" class="opt-chips" role="radiogroup" aria-label="사진 색감 필터 8종"></div>
+          </div>
+          <div class="opt-group">
+            <p class="opt-label">프레임<span class="opt-label-soft">3종</span></p>
+            <div id="frame-chips" class="opt-chips opt-chips-frame" role="radiogroup" aria-label="프레임 3종 (화이트·그린·버건디)"></div>
+          </div>
+          <p id="option-status" class="opt-status" role="status" aria-live="polite"></p>
+        </div>
+
         <button id="btn-save" class="btn btn-primary btn-wide" type="button" disabled>사진 저장 · 공유</button>
         <button id="btn-download" class="btn btn-ghost btn-wide" type="button" disabled hidden>파일로 내려받기</button>
-        <button id="btn-print" class="btn btn-ghost btn-wide" type="button" disabled>4×6 인쇄하기</button>
-        <button id="btn-home" class="btn btn-quiet btn-wide" type="button">처음으로</button>
+        <div class="result-btn-row">
+          <button id="btn-print" class="btn btn-ghost" type="button" disabled>4×6 인쇄하기</button>
+          <button id="btn-home" class="btn btn-quiet" type="button">처음으로</button>
+        </div>
         <p id="save-hint" class="hint"></p>
       </div>
     </div>
@@ -1011,15 +1181,16 @@ button:focus-visible {
 
   <script>
 /*
- * 좋은나무교회 2026 성탄 포토부스 — v1.0 동작 골격 (photobooth-index.html 단일 파일)
+ * 좋은나무교회 2026 성탄 포토부스 — v1.1 동작 골격 (photobooth-index.html 단일 파일)
  * ---------------------------------------------------------------------------
  * 전체 흐름: 시작 → (권한) → 촬영 6컷(3초/2초 카운트다운) → 4컷 선택(15초 제한)
- *           → 1200×1800 합성 → 저장/공유 · 4×6 인쇄 · 처음으로
+ *           → 1200×1800 합성(색감 필터·프레임 적용) → 저장/공유 · 4×6 인쇄 · 처음으로
+ * v1.1: 결과 화면에서 색감 필터 8종 · 프레임 3종(화이트/그린/버건디)을 탭 한 번으로 바꾸고
+ *       같은 캔버스를 다시 합성해 <img>를 갱신합니다(미리보기 = 저장·인쇄 결과물).
  * 서버 없음 · 외부 스크립트/API/폰트 없음. 사진은 브라우저 메모리 안에서만 처리되며
  * 어디에도 전송하지 않습니다. 새로고침하면 상태가 모두 사라지고 시작 화면부터 다시 시작합니다.
  *
- * 필요한 파일: 이 HTML 1개 + ./assets/frame-green.png 1개
- * (프레임 교체: 아래 CFG.FRAME_ASSET만 ./assets/frame-burgundy.png 등으로 변경)
+ * 필요한 파일: 이 HTML 1개 + ./assets/frame-white.png · frame-green.png · frame-burgundy.png
  */
 (function () {
   'use strict';
@@ -1028,11 +1199,12 @@ button:focus-visible {
   // 동작 설정 (0-PHOTOBOOTH-SPEC-2026-12-24-v1.md / PHOTOBOOTH-FRAME-BENCH-v1)
   // -------------------------------------------------------------------------
   var CFG = {
-    APP_VERSION: '1.0.0',
+    APP_VERSION: '1.1.0',
 
-    // 프레임 이미지 자산 (1200×1800 RGBA PNG, 사진창 4개는 투명)
-    // 테마 교체: './assets/frame-burgundy.png' 로 바꾸면 버건디 프레임으로 바뀝니다.
+    // 기본 프레임 자산 (v1.1: 결과 화면에서 화이트/그린/버건디 3종 즉시 전환)
     FRAME_ASSET: './assets/frame-green.png',
+    DEFAULT_FRAME_ID: 'green',
+    DEFAULT_FILTER_ID: 'original',
 
     TOTAL_CUTS: 6,             // 총 촬영 컷 수
     SELECT_CUTS: 4,            // 결과에 들어갈 컷 수 (2×2)
@@ -1063,7 +1235,7 @@ button:focus-visible {
     }
   };
 
-  // 프레임 배치 (assets/frame-green.png와 같은 치수) — 사진창 좌표
+  // 프레임 배치 (세 프레임 PNG 공통 치수) — 사진창 좌표
   var FRAME = {
     width: 1200,
     height: 1800,
@@ -1075,7 +1247,7 @@ button:focus-visible {
       { x: 612, y: 793, w: 542, h: 723 }    // 오른쪽 아래
     ],
     // 아래 값들은 프레임 PNG를 캔버스에 그릴 수 없을 때(file:// 등)만 쓰는 폴백입니다.
-    theme: { accent: '#1F5A3C', accentGold: '#C9A227', ink: '#1A1A1A' },
+    theme: { accentGold: '#C9A227' },
     text: {
       eventName: '좋은나무교회 성탄 행사',
       date: '2026.12.24',
@@ -1085,12 +1257,60 @@ button:focus-visible {
       dateBaselineY: 1706
     },
     fallbackStars: [
-      { cx: 88,   cy: 1602, r: 21, tone: 'gold' },
-      { cx: 134,  cy: 1640, r: 18, tone: 'accent' },
-      { cx: 1112, cy: 1602, r: 21, tone: 'gold' },
-      { cx: 1066, cy: 1640, r: 18, tone: 'accent' }
+      { cx: 88,   cy: 1602, r: 21 },
+      { cx: 134,  cy: 1640, r: 18 },
+      { cx: 1112, cy: 1602, r: 21 },
+      { cx: 1066, cy: 1640, r: 18 }
     ]
   };
+
+  // 프레임 3종 — 모두 1200×1800 · 같은 사진창 좌표 · 같은 투명 영역
+  //  (결과 화면 칩 순서: 화이트 / 그린 / 버건디)
+  var FRAMES = [
+    {
+      id: 'white', name: '화이트', src: './assets/frame-white.png',
+      accent: '#1A1A1A', eventNameColor: '#1A1A1A', dateColor: '#1A1A1A',
+      starTones: ['gold', 'gold', 'gold', 'gold']
+    },
+    {
+      id: 'green', name: '그린', src: CFG.FRAME_ASSET,
+      accent: '#1F5A3C', eventNameColor: '#1F5A3C', dateColor: '#1A1A1A',
+      starTones: ['gold', 'accent', 'gold', 'accent']
+    },
+    {
+      id: 'burgundy', name: '버건디', src: './assets/frame-burgundy.png',
+      accent: '#7A1F2B', eventNameColor: '#7A1F2B', dateColor: '#1A1A1A',
+      starTones: ['gold', 'accent', 'gold', 'accent']
+    }
+  ];
+
+  /*
+   * 사진 색감 필터 8종 — C3070 레이저 인쇄 안전 기준
+   *  · 채도: 원본 대비 +10% 이내 (따뜻한 톤 필터는 채도를 낮춰서 보정, 최대 +9%)
+   *  · 대비: 낮추는 방향으로만 튜닝 (밝은 살색이 뭉개지지 않게)
+   *  · 단순 밝기 조절이 아니라 색온도·톤 자체를 바꾸는 값만 사용
+   *  · 모든 필터는 캔버스 getImageData/putImageData 실제 픽셀 연산 → 미리보기·저장·인쇄 동일
+   *  · 파라미터 적용 순서: gamma → lift(어두운 영역 올리기) → brightness+tint(채널별 색온도) →
+   *    contrast → sepia → gray → saturation → grain
+   *  (iPad 사파리의 ctx.filter 미지원·버그를 피하려고 픽셀 연산만 사용합니다)
+   */
+  var FILTERS = [
+    { id: 'original', name: '원본', en: 'Original', p: null },
+    { id: 'soft-glow', name: '뽀샤시', en: 'Soft Glow',
+      p: { gamma: 0.93, lift: 9, brightness: 4, tint: [7, 3, -1], contrast: -14, sat: 0.97, gray: 0, sepia: 0, grain: 0 } },
+    { id: 'classic-warm', name: '클래식 웜', en: 'Classic Warm',
+      p: { gamma: 1, lift: 0, brightness: 0, tint: [8, 2, -8], contrast: -4, sat: 0.93, gray: 0, sepia: 0, grain: 0 } },
+    { id: 'christmas-warm', name: '크리스마스 웜', en: 'Christmas Warm',
+      p: { gamma: 0.99, lift: 3, brightness: 1, tint: [10, 4, -10], contrast: -6, sat: 0.88, gray: 0, sepia: 0, grain: 0 } },
+    { id: 'soft-film', name: '필름', en: 'Soft Film',
+      p: { gamma: 1, lift: 11, brightness: 1, tint: [4, 2, -5], contrast: -8, sat: 0.93, gray: 0, sepia: 0, grain: 3.5 } },
+    { id: 'cool-fresh', name: '청량 쿨', en: 'Cool Fresh',
+      p: { gamma: 1, lift: 2, brightness: 1, tint: [-9, 2, 11], contrast: -2, sat: 1.04, gray: 0, sepia: 0, grain: 0 } },
+    { id: 'soft-bw', name: '소프트 흑백', en: 'Soft B&W',
+      p: { gamma: 0.97, lift: 3, brightness: 4, tint: [0, 0, 0], contrast: -12, sat: 1, gray: 1, sepia: 0, grain: 0 } },
+    { id: 'warm-sepia', name: '세피아', en: 'Warm Sepia',
+      p: { gamma: 1, lift: 3, brightness: 2, tint: [2, 1, -2], contrast: -16, sat: 0.86, gray: 0, sepia: 0.65, grain: 0 } }
+  ];
 
   var $ = function (id) { return document.getElementById(id); };
   var slice = Array.prototype.slice;
@@ -1140,6 +1360,10 @@ button:focus-visible {
   var resultCanvasHost = $('result-canvas-host');
   var toastEl = $('toast');
   var printImg = $('print-img');
+  var resultOptions = $('result-options');
+  var filterChips = $('filter-chips');
+  var frameChips = $('frame-chips');
+  var optionStatus = $('option-status');
 
   // -------------------------------------------------------------------------
   // 상태 (메모리 전용 — localStorage / sessionStorage 사용 안 함)
@@ -1162,6 +1386,11 @@ button:focus-visible {
     resultFile: null,
     resultFilename: null,
     resultCanvas: null,
+    resultReady: false,
+    frameId: 'green',
+    filterId: 'original',
+    rendering: false,
+    filterThumbs: {},
     shareSupported: false,
     wakeLock: null
   };
@@ -1212,6 +1441,7 @@ button:focus-visible {
   }
 
   var toastTimer = null;
+  var renderToken = 0;   // 결과 합성 요청 순서 보장 (빠른 연속 탭 대응)
   function showToast(message, ms) {
     toastEl.textContent = message;
     toastEl.hidden = false;
@@ -1778,25 +2008,32 @@ button:focus-visible {
   }
 
   // -------------------------------------------------------------------------
-  // 결과 합성 (1200×1800) — ./assets/frame-green.png 오버레이 사용
-  //   캔버스: 사진 4칸을 먼저 그리고, 투명 사진창이 뚫린 프레임 PNG를 위에 덮습니다.
-  // -------------------------------------------------------------------------
-  var frameCache = { src: null, promise: null };
+  // 결과 합성: 사진 4칸 → 사진 영역에만 색감 필터 → 프레임 PNG 오버레이
+  //   필터를 프레임 위가 아니라 사진 위에만 적용하므로 흰 바탕·하단 띠 글씨는 그대로 둡니다.
+  var frameCache = {};   // frameId -> Promise<Image|null>
 
-  function getFrameImage() {
-    if (frameCache.src === CFG.FRAME_ASSET && frameCache.promise) {
-      return frameCache.promise;
+  function getFrameById(id) {
+    for (var i = 0; i < FRAMES.length; i++) {
+      if (FRAMES[i].id === id) { return FRAMES[i]; }
     }
-    frameCache.src = CFG.FRAME_ASSET;
-    // file:// 로 열면 브라우저가 로컬 이미지를 캔버스에 그릴 때 오염(taint)을 일으킬 수 있어
-    // PNG 자산 대신 같은 배치의 글자·별을 캔버스에 직접 그립니다(결과물 동일 디자인).
+    return FRAMES[0];
+  }
+
+  function getFrameImage(frameId) {
+    var frame = getFrameById(frameId || state.frameId);
+    if (frameCache[frame.id]) { return frameCache[frame.id]; }
     var isFileProtocol = (window.location && window.location.protocol === 'file:');
-    frameCache.promise = isFileProtocol ? Promise.resolve(null) : loadImage(CFG.FRAME_ASSET);
-    return frameCache.promise;
+    frameCache[frame.id] = isFileProtocol ? Promise.resolve(null) : loadImage(frame.src);
+    return frameCache[frame.id];
+  }
+
+  // 결과 화면이 뜨면 3종 프레임을 미리 받아 두어 칩 전환이 즉시 되도록 합니다.
+  function preloadFrames() {
+    FRAMES.forEach(function (frame) { getFrameImage(frame.id); });
   }
 
   function preloadFrame() {
-    getFrameImage();
+    getFrameImage(state.frameId);
   }
 
   var STAR_POINTS = [
@@ -1804,8 +2041,7 @@ button:focus-visible {
     [0, 0.382], [-0.5878, 0.809], [-0.3633, 0.118], [-0.9511, -0.309], [-0.2245, -0.309]
   ];
 
-  function drawStarFallback(ctx, star, theme) {
-    var color = (star.tone === 'gold') ? (theme.accentGold || '#C9A227') : (theme.accent || '#1F5A3C');
+  function drawStar(ctx, star, color) {
     ctx.save();
     ctx.fillStyle = color;
     ctx.beginPath();
@@ -1835,6 +2071,130 @@ button:focus-visible {
 
   function clamp8(v) {
     return v < 0 ? 0 : (v > 255 ? 255 : v);
+  }
+
+  // -------------------------------------------------------------------------
+  // 색감 필터 엔진 (v1.1) — 캔버스 픽셀 연산(getImageData/putImageData)
+  //   iPad 사파리는 ctx.filter를 지원하지 않거나 버그가 있어 사용하지 않습니다.
+  //   미리보기·저장·인쇄가 모두 같은 캔버스 합성을 거치므로 결과가 100% 일치합니다.
+  // -------------------------------------------------------------------------
+  function getFilterById(id) {
+    for (var i = 0; i < FILTERS.length; i++) {
+      if (FILTERS[i].id === id) { return FILTERS[i]; }
+    }
+    return FILTERS[0];
+  }
+
+  var filterLutCache = {};
+
+  // gamma → lift → brightness+tint 를 채널별 256단 LUT으로 미리 계산
+  function buildFilterLuts(p) {
+    var key = p.gamma + '|' + p.lift + '|' + p.brightness + '|' +
+      ((p.tint && p.tint.join(',')) || '0,0,0');
+    if (filterLutCache[key]) { return filterLutCache[key]; }
+    var luts = [new Uint8ClampedArray(256), new Uint8ClampedArray(256), new Uint8ClampedArray(256)];
+    for (var ch = 0; ch < 3; ch++) {
+      for (var v = 0; v < 256; v++) {
+        var x = v;
+        if (p.gamma !== 1) { x = 255 * Math.pow(x / 255, p.gamma); }
+        if (p.lift) { x = x + p.lift * (1 - x / 255); }
+        x += (p.brightness || 0) + ((p.tint && p.tint[ch]) || 0);
+        luts[ch][v] = Math.round(x);
+      }
+    }
+    var out = { luts: luts };
+    filterLutCache[key] = out;
+    return out;
+  }
+
+  // 좌표 기반 결정적 그레인 (±1) — 같은 자리에서는 항상 같은 값
+  function grainNoise(x, y) {
+    var n = (Math.imul(x, 374761393) + Math.imul(y, 668265263)) | 0;
+    n = Math.imul(n ^ (n >>> 13), 1274126177);
+    var r = ((n ^ (n >>> 16)) >>> 0) % 2001;
+    return r / 1000 - 1;
+  }
+
+  function applyFilterToImageData(imageData, p, ox, oy) {
+    var d = imageData.data;
+    var w = imageData.width;
+    var h = imageData.height;
+    var luts = buildFilterLuts(p).luts;
+    var lutR = luts[0], lutG = luts[1], lutB = luts[2];
+    var cf = p.contrast ? (259 * (p.contrast + 255)) / (255 * (259 - p.contrast)) : 1;
+    var sepia = p.sepia || 0;
+    var gray = p.gray || 0;
+    var sat = (p.sat === undefined || p.sat === null) ? 1 : p.sat;
+    var grain = p.grain || 0;
+    var x0 = ox || 0;
+    var y0 = oy || 0;
+
+    for (var y = 0; y < h; y++) {
+      var row = y * w;
+      for (var x = 0; x < w; x++) {
+        var i = (row + x) * 4;
+        var r = lutR[d[i]];
+        var g = lutG[d[i + 1]];
+        var b = lutB[d[i + 2]];
+
+        if (cf !== 1) {
+          r = cf * (r - 128) + 128;
+          g = cf * (g - 128) + 128;
+          b = cf * (b - 128) + 128;
+        }
+        if (sepia > 0) {
+          var sr = 0.393 * r + 0.769 * g + 0.189 * b;
+          var sg = 0.349 * r + 0.686 * g + 0.168 * b;
+          var sb = 0.272 * r + 0.534 * g + 0.131 * b;
+          r = r + (sr - r) * sepia;
+          g = g + (sg - g) * sepia;
+          b = b + (sb - b) * sepia;
+        }
+        if (gray > 0) {
+          var gl = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+          r = r + (gl - r) * gray;
+          g = g + (gl - g) * gray;
+          b = b + (gl - b) * gray;
+        }
+        if (sat !== 1) {
+          var sl = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+          r = sl + (r - sl) * sat;
+          g = sl + (g - sl) * sat;
+          b = sl + (b - sl) * sat;
+        }
+        if (grain) {
+          var nz = grainNoise(x + x0, y + y0) * grain;
+          r += nz;
+          g += nz;
+          b += nz;
+        }
+        d[i] = r;
+        d[i + 1] = g;
+        d[i + 2] = b;
+      }
+    }
+  }
+
+  // 사진창 4칸에만 필터 적용 — 프레임·흰 바탕·글씨는 건드리지 않음
+  function applyPhotoFilter(ctx, filterId) {
+    var filter = getFilterById(filterId || state.filterId);
+    if (!filter || !filter.p) { return true; }
+    for (var i = 0; i < FRAME.photoSlots.length; i++) {
+      var slot = FRAME.photoSlots[i];
+      var data;
+      try {
+        data = ctx.getImageData(slot.x, slot.y, slot.w, slot.h);
+      } catch (e) {
+        return false;
+      }
+      applyFilterToImageData(data, filter.p, slot.x, slot.y);
+      try {
+        ctx.putImageData(data, slot.x, slot.y);
+      } catch (e2) {
+        return false;
+      }
+    }
+    return true;
   }
 
   // v1.0.1 인쇄 보정 훅 — CFG.PRINT_ADJUSTMENT가 모두 0이면 아무것도 하지 않음
@@ -1873,8 +2233,9 @@ button:focus-visible {
     ctx.putImageData(imageData, 0, 0);
   }
 
-  function composeCanvas(order) {
-    return getFrameImage().then(function (frameImg) {
+  function composeCanvas(order, frameId, filterId) {
+    var frame = getFrameById(frameId || state.frameId);
+    return getFrameImage(frame.id).then(function (frameImg) {
       var canvas = document.createElement('canvas');
       canvas.width = FRAME.width;
       canvas.height = FRAME.height;
@@ -1894,26 +2255,31 @@ button:focus-visible {
         drawCover(ctx, cut, cut.width, cut.height, slot.x, slot.y, slot.w, slot.h);
       }
 
-      // 3) 프레임 PNG 오버레이 (투명 사진창 + 흰 바탕 + 하단 띠 글자/별)
+      // 3) 색감 필터 — 사진창 4칸의 실제 픽셀에만 적용 (getImageData/putImageData)
+      //    실패(taint 등)해도 사진은 그대로 나오도록 필터만 건너뜁니다.
+      applyPhotoFilter(ctx, filterId || state.filterId);
+
+      // 4) 프레임 PNG 오버레이 (투명 사진창 + 흰 바탕 + 하단 띠 글자/별)
       if (frameImg) {
         ctx.drawImage(frameImg, 0, 0, canvas.width, canvas.height);
       } else {
         // 폴백(file:// 또는 자산 누락): 같은 배치를 캔버스에 직접 그림
-        FRAME.fallbackStars.forEach(function (star) {
-          drawStarFallback(ctx, star, FRAME.theme);
+        FRAME.fallbackStars.forEach(function (star, idx) {
+          var tone = frame.starTones[idx] || 'gold';
+          drawStar(ctx, star, tone === 'gold' ? FRAME.theme.accentGold : frame.accent);
         });
         var t = FRAME.text;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'alphabetic';
-        ctx.fillStyle = FRAME.theme.accent;
+        ctx.fillStyle = frame.eventNameColor;
         ctx.font = t.eventNameFont;
         ctx.fillText(t.eventName, canvas.width / 2, t.eventNameBaselineY);
-        ctx.fillStyle = FRAME.theme.ink;
+        ctx.fillStyle = frame.dateColor;
         ctx.font = t.dateFont;
         ctx.fillText(t.date, canvas.width / 2, t.dateBaselineY);
       }
 
-      // 4) v1.0.1 인쇄 보정 훅 (v1.0 = 0 → 변화 없음)
+      // 5) v1.0.1 인쇄 보정 훅 (기본 0 → 변화 없음)
       applyPrintAdjustment(ctx, canvas.width, canvas.height, CFG.PRINT_ADJUSTMENT);
 
       return canvas;
@@ -1996,22 +2362,139 @@ button:focus-visible {
     btnPrint.disabled = false;
   }
 
-  function enterResultScreen() {
-    var session = state.session;
-    showScreen('result');
-    setResultLoading(true);
-    resultImg.removeAttribute('src');
-    printImg.removeAttribute('src');
-    resultCanvasHost.innerHTML = '';
-    saveHint.textContent = '';
+  // -------------------------------------------------------------------------
+  // 결과 화면 — 색감 필터 8종 · 프레임 3종 칩
+  // -------------------------------------------------------------------------
+  function buildFilterThumb(filterId) {
+    if (state.filterThumbs[filterId]) { return state.filterThumbs[filterId]; }
+    var cut = state.cuts[state.finalOrder[0]];
+    if (!cut) { return ''; }
+    var thumb = document.createElement('canvas');
+    thumb.width = 80;
+    thumb.height = 106;
+    var ctx = thumb.getContext('2d');
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    drawCover(ctx, cut, cut.width, cut.height, 0, 0, thumb.width, thumb.height);
+    var filter = getFilterById(filterId);
+    if (filter && filter.p) {
+      try {
+        var data = ctx.getImageData(0, 0, thumb.width, thumb.height);
+        applyFilterToImageData(data, filter.p, 0, 0);
+        ctx.putImageData(data, 0, 0);
+      } catch (e) { /* 썸네일만 원본으로 표시 */ }
+    }
+    var url = '';
+    try { url = thumb.toDataURL('image/jpeg', 0.86); } catch (e2) { url = ''; }
+    state.filterThumbs[filterId] = url;
+    return url;
+  }
 
-    composeCanvas(state.finalOrder).then(function (canvas) {
-      if (session !== state.session) { return null; }
+  function buildOptionChips() {
+    if (filterChips.childElementCount === 0) {
+      FILTERS.forEach(function (filter) {
+        var chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'opt-chip';
+        chip.dataset.filterId = filter.id;
+        chip.setAttribute('role', 'radio');
+        chip.setAttribute('aria-checked', 'false');
+        chip.setAttribute('aria-label', '사진 색감 ' + filter.name);
+        var img = document.createElement('img');
+        img.alt = '';
+        img.draggable = false;
+        var url = buildFilterThumb(filter.id);
+        if (url) { img.src = url; } else { img.hidden = true; }
+        var label = document.createElement('span');
+        label.textContent = filter.name;
+        chip.appendChild(img);
+        chip.appendChild(label);
+        chip.addEventListener('click', function () { chooseFilter(filter.id); });
+        filterChips.appendChild(chip);
+      });
+    }
+    if (frameChips.childElementCount === 0) {
+      FRAMES.forEach(function (frame) {
+        var chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'opt-chip';
+        chip.dataset.frameId = frame.id;
+        chip.setAttribute('role', 'radio');
+        chip.setAttribute('aria-checked', 'false');
+        chip.setAttribute('aria-label', '프레임 ' + frame.name);
+        var swatch = document.createElement('span');
+        swatch.className = 'swatch swatch-' + frame.id;
+        var label = document.createElement('span');
+        label.textContent = frame.name;
+        chip.appendChild(swatch);
+        chip.appendChild(label);
+        chip.addEventListener('click', function () { chooseFrame(frame.id); });
+        frameChips.appendChild(chip);
+      });
+    }
+    renderOptionState();
+  }
+
+  function renderOptionState() {
+    slice.call(filterChips.querySelectorAll('.opt-chip')).forEach(function (chip) {
+      var on = chip.dataset.filterId === state.filterId;
+      chip.classList.toggle('on', on);
+      chip.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+    slice.call(frameChips.querySelectorAll('.opt-chip')).forEach(function (chip) {
+      var on = chip.dataset.frameId === state.frameId;
+      chip.classList.toggle('on', on);
+      chip.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+    var filter = getFilterById(state.filterId);
+    var frame = getFrameById(state.frameId);
+    optionStatus.textContent = '색감 ' + filter.name + ' · 프레임 ' + frame.name;
+  }
+
+  function setRendering(busy) {
+    state.rendering = !!busy;
+    resultOptions.classList.toggle('rendering', state.rendering);
+    slice.call(document.querySelectorAll('.opt-chip')).forEach(function (chip) {
+      chip.disabled = state.rendering;
+    });
+    if (state.rendering) {
+      btnSave.disabled = true;
+      btnDownload.disabled = true;
+      btnPrint.disabled = true;
+    }
+  }
+
+  function chooseFilter(filterId) {
+    if (state.screen !== 'result' || state.rendering || state.filterId === filterId) { return; }
+    if (!state.finalOrder.length) { return; }
+    state.filterId = filterId;
+    renderOptionState();
+    renderResult(false);
+  }
+
+  function chooseFrame(frameId) {
+    if (state.screen !== 'result' || state.rendering || state.frameId === frameId) { return; }
+    if (!state.finalOrder.length) { return; }
+    state.frameId = frameId;
+    renderOptionState();
+    renderResult(false);
+  }
+
+  // 현재 색감·프레임으로 1200×1800 합성을 다시 그리고 <img>·저장 파일·인쇄 파일을 모두 갱신
+  function renderResult(initial) {
+    var session = state.session;
+    var token = ++renderToken;
+    if (initial || !state.resultUrl) { setResultLoading(true); }
+    setRendering(true);
+
+    composeCanvas(state.finalOrder, state.frameId, state.filterId).then(function (canvas) {
+      if (token !== renderToken || session !== state.session) { return null; }
       state.resultCanvas = canvas;
       canvas.id = 'result-canvas';
+      resultCanvasHost.innerHTML = '';
       resultCanvasHost.appendChild(canvas);
       return canvasToPngBlob(canvas).then(function (blob) {
-        if (session !== state.session) { return null; }
+        if (token !== renderToken || session !== state.session) { return null; }
         if (!blob) { throw new Error('result blob unavailable'); }
         state.resultBlob = blob;
         state.resultFilename = 'photobooth_' + formatStamp(new Date()) + '.png';
@@ -2029,18 +2512,37 @@ button:focus-visible {
         resultImg.src = state.resultUrl;
         printImg.src = state.resultUrl;
         return waitForImage(resultImg).then(function () {
-          if (session !== state.session) { return; }
+          if (token !== renderToken || session !== state.session) { return; }
           resultImg.hidden = false;
           resultLoading.hidden = true;
+          state.resultReady = true;
           setupResultActions();
+          setRendering(false);
         });
       });
     }).catch(function () {
-      if (session !== state.session) { return; }
+      if (token !== renderToken || session !== state.session) { return; }
       setResultLoading(false);
       resultLoading.hidden = true;
+      setRendering(false);
       showToast('결과 이미지를 만들지 못했어요. “처음으로”를 눌러 다시 시도해 주세요.');
     });
+  }
+
+  function enterResultScreen() {
+    state.resultReady = false;
+    showScreen('result');
+    resultImg.removeAttribute('src');
+    resultImg.hidden = false;
+    printImg.removeAttribute('src');
+    resultCanvasHost.innerHTML = '';
+    saveHint.textContent = '';
+    resultOptions.classList.remove('rendering');
+    optionStatus.textContent = '';
+
+    preloadFrames();
+    buildOptionChips();
+    renderResult(true);
   }
 
   function downloadResult() {
@@ -2106,6 +2608,12 @@ button:focus-visible {
     state.resultBlob = null;
     state.resultFile = null;
     state.resultFilename = null;
+    state.resultReady = false;
+    state.rendering = false;
+    state.frameId = CFG.DEFAULT_FRAME_ID;
+    state.filterId = CFG.DEFAULT_FILTER_ID;
+    state.filterThumbs = {};
+    renderToken += 1;
     state.shareSupported = false;
     if (state.resultUrl) {
       try { URL.revokeObjectURL(state.resultUrl); } catch (e) { /* noop */ }
@@ -2117,6 +2625,10 @@ button:focus-visible {
     printImg.removeAttribute('src');
     resultCanvasHost.innerHTML = '';
     resultLoading.hidden = true;
+    filterChips.innerHTML = '';
+    frameChips.innerHTML = '';
+    resultOptions.classList.remove('rendering');
+    optionStatus.textContent = '';
     btnSave.disabled = true;
     btnDownload.disabled = true;
     btnPrint.disabled = true;
