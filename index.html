@@ -334,12 +334,7 @@
     var bandTop = BLOCK_TOP + CUT_H*2 + GAP + 14;   // 하단 띠
     var cx = W/2;
 
-    // 모서리 장식: 별 3개 (좌/우 끝), 골드 1색
-    ctx.fillStyle = '#C9A227';
-    star(cx - 500, bandTop + 46, 15);
-    star(cx + 500, bandTop + 46, 15);
-    star(cx - 462, bandTop + 96, 9);
-    star(cx + 462, bandTop + 96, 9);
+    // 흰 바탕·검정 잉크 단색안 (장식 없음)
 
     // 행사명 (14~18pt 상당) — 검정 잉크
     ctx.fillStyle = '#1A1A1A';
@@ -348,7 +343,7 @@
     ctx.fillText('좋은나무교회 성탄 행사', cx, bandTop + 44);
 
     // 날짜 (9~10pt 상당)
-    ctx.fillStyle = '#4a5f55';
+    ctx.fillStyle = '#1A1A1A';
     ctx.font = '500 40px -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
     var d = new Date(), pad = function(n){ return (n<10?'0':'')+n; };
     ctx.fillText('2026.'+pad(d.getMonth()+1)+'.'+pad(d.getDate()), cx, bandTop + 106);
