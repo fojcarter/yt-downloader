@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<!-- 좋은나무교회 2026-12-24 성탄 행사 포토부스 v1.6.0 — 자체 완결형 단일 HTML (외부 스크립트/API/폰트 없음)
-     v1.6.0: 프레임 4종 컨셉(C01·C02·C04·C07)을 PNG 없이 캔버스로 그리고, 컷마다 다른 장식을 붙입니다.
+<!-- 좋은나무교회 2026-12-24 성탄 행사 포토부스 v1.6.1 — 자체 완결형 단일 HTML (외부 스크립트/API/폰트 없음)
+     v1.6.1: 1~6컷 테두리 모양 자체를 다르게(직사각·웨이브·아치·더블라인·우표톱니·폴라로이드) 그리고,
+     컷별 손그림 장식을 2.5~3배 키워 모서리·테두리에 크게 앉혔습니다(MZ 무드).
      필요 파일: photobooth-index.html + ./assets/bgm.mp3 (bgm.mp3가 없어도 동작) -->
 <html lang="ko">
 <head>
@@ -15,11 +16,11 @@
   <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAxMDAgMTAwJz48cmVjdCB3aWR0aD0nMTAwJyBoZWlnaHQ9JzEwMCcgcng9JzIyJyBmaWxsPScjRkZGOEVBJy8+PHBvbHlnb24gZmlsbD0nI0M5QTIyNycgcG9pbnRzPSc1MCwxMiA2MS44LDQ0LjIgOTYsNDQuMiA2OC40LDY0LjYgNzkuNCw5OCA1MCw3Ny44IDIwLjYsOTggMzEuNiw2NC42IDQsNDQuMiAzOC4yLDQ0LjInLz48L3N2Zz4=">
   <style>
 /* ==========================================================================
-   좋은나무교회 2026 성탄 포토부스 — v1.6.0 화면 스타일
+   좋은나무교회 2026 성탄 포토부스 — v1.6.1 화면 스타일
    아이패드 사파리(세로·가로) 우선. 외부 리소스 없음.
    v1.5.0: 한 화면 = 한 기능. 시작 → 프레임 → 촬영 → 4컷 선택 → 색감 → 스티커(80종) → 완성
    v1.5.1: 상단 고정 소리 버튼과 제목·STEP 배지 겹침 제거(--top-guard) · 프레임 색 구분
-   v1.6.0: 프레임 4종 컨셉(C01 REVIVAL · C02 THE GIFT · C04 ACOUSTIC NIGHT · C07 WINE & GRACE)
+   v1.6.1: 프레임 4종 컨셉(C01 REVIVAL · C02 THE GIFT · C04 ACOUSTIC NIGHT · C07 WINE & GRACE) + 컷별 테두리 모양
            · 컨셉은 CONCEPTS 데이터로 정의하고 PNG 없이 캔버스로 그립니다
            · 1~6컷마다 다른 장식을 뷰파인더(STEP 2)·선택 썸네일(STEP 3)·합성(STEP 4~6)에 유지
            · 장식은 컷 안쪽 외곽 3mm(36px) 밴드만 사용 (얼굴 침범 0)
@@ -568,7 +569,8 @@ button:focus-visible {
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: 10;
+  /* v1.6.1 — 유휴 안내 그라데이션(z-index 20)보다 위에 두어 테두리 색이 어두워지지 않게 합니다 */
+  z-index: 25;
   pointer-events: none;
 }
 
@@ -1656,7 +1658,7 @@ button:focus-visible {
         <p id="upload-status" class="hint" hidden></p>
       </div>
     </div>
-    <p class="start-foot">v1.6.0 · 사진은 이 기기 안에서만 처리되고 밖으로 전송되지 않아요.</p>
+    <p class="start-foot">v1.6.1 · 사진은 이 기기 안에서만 처리되고 밖으로 전송되지 않아요.</p>
     <input id="upload-input" type="file" accept="image/*" multiple hidden>
   </section>
 
@@ -1700,7 +1702,7 @@ button:focus-visible {
         <div id="camera-mirror" class="camera-mirror">
           <video id="camera-video" autoplay playsinline webkit-playsinline muted preload="auto"></video>
         </div>
-        <!-- v1.6.0 — 지금 찍는 컷 번호의 장식을 컷 외곽 3mm 밴드에 겹쳐 보여 줍니다 -->
+        <!-- v1.6.1 — 지금 찍는 컷의 테두리 모양 + 장식을 뷰파인더 위에 겹쳐 보여 줍니다 -->
         <canvas id="cut-deco-overlay" class="cut-deco-overlay" aria-hidden="true"></canvas>
         <div id="capture-idle" class="capture-idle">
           <div class="tap-pill">화면을 탭하면 촬영이 시작돼요</div>
@@ -1865,7 +1867,7 @@ button:focus-visible {
 
 
 /*
- * 좋은나무교회 2026 성탄 포토부스 — v1.6.0 동작 (photobooth-index.html 단일 파일)
+ * 좋은나무교회 2026 성탄 포토부스 — v1.6.1 동작 (photobooth-index.html 단일 파일)
  * ---------------------------------------------------------------------------
  * 한 화면 = 한 기능. 전체 흐름:
  *   시작 → STEP 1 프레임 선택 → STEP 2 6컷 촬영(컷마다 3초 카운트다운 + 컷 사이 5초 대기)
@@ -1908,7 +1910,7 @@ button:focus-visible {
  * 서버 없음 · 외부 스크립트/API/폰트 없음. 사진은 브라우저 메모리 안에서만 처리되며 어디에도 전송하지 않습니다.
  * 새로고침하면 사진 상태는 모두 사라지고 시작 화면부터 다시 시작합니다.
  *
- * v1.6.0 — 컷별 장식이 있는 4종 컨셉 프레임
+ * v1.6.1 — 컷마다 테두리 모양이 다른 4종 컨셉 프레임
  *   · 프레임은 PNG가 아니라 캔버스로 그립니다 (CONCEPTS 배열 + bg/chrome/decos 함수)
  *   · 1~6컷마다 장식이 다르고, 6컷에서 4컷을 골라도 고른 컷의 원래 번호 장식이 그대로 합성됩니다
  *   · 장식은 컷 안쪽 외곽 3mm(36px) 밴드만 사용 → 얼굴을 가리지 않습니다
@@ -1923,7 +1925,7 @@ button:focus-visible {
   // 동작 설정
   // -------------------------------------------------------------------------
   var CFG = {
-    APP_VERSION: '1.6.0',
+    APP_VERSION: '1.6.1',
 
     TOTAL_CUTS: 6,             // 총 촬영 컷 수
     SELECT_CUTS: 4,            // 결과에 들어갈 컷 수 (2×2)
@@ -1981,7 +1983,7 @@ button:focus-visible {
   };
 
   // =========================================================================
-  // v1.6.0 — 컨셉 세트 (C01 · C02 · C04 · C07) + 컷별 장식 엔진
+  // v1.6.1 — 컨셉 세트 (C01 · C02 · C04 · C07) + 컷별 테두리 모양·장식 엔진
   //   v1.7에서 나머지 6종(C03·C05·C06·C08·C09·C10)을 그대로 얹을 수 있도록
   //   "데이터(CONCEPTS 배열) + 그리기 함수"로 분리했습니다.
   //   CONCEPTS 항목 하나 = STEP 1 카드 하나.
@@ -2006,7 +2008,8 @@ button:focus-visible {
   var MM = 300 / 25.4;                 // 1mm = 11.81px
   var CARD_W = 1200, CARD_H = 1800;
   var SAFE = 47;                       // 4mm 흰 여백 (사방)
-  var BAND = 36;                       // 3mm 컷 장식 밴드
+  var BAND = 36;                       // (v1.5.1) 컷 장식 밴드 — v1.6.1은 중앙 얼굴 영역 규칙을 씁니다
+  var FACE_W = 0.55, FACE_H = 0.55;    // v1.6.1 — 장식이 비켜야 하는 중앙 얼굴 영역(중앙 55%×55%)
   var LINE = 7;                        // 0.6mm — C3070 레이저에서 살아남는 최소 선 굵기
   var PRINT_X = SAFE, PRINT_Y = SAFE;
   var PRINT_W = CARD_W - SAFE * 2;     // 1106
@@ -2034,15 +2037,26 @@ button:focus-visible {
     { x: 47,  y: 783, w: CUT_W, h: 712 },
     { x: 612, y: 783, w: CUT_W, h: 712 }
   ];
-  /* C02 처럼 위 8mm 띠가 있는 컨셉은 사진 블록을 띠 아래로 내립니다 (컷 46×60mm) */
+  /* C02 처럼 위 10mm·아래 16.5mm 띠가 있는 컨셉은 사진 블록을 띠 아래로 내립니다 (컷 46×57mm) */
   var SLOTS_BAND8 = [
-    { x: 47,  y: 145, w: CUT_W, h: 708 },
-    { x: 612, y: 145, w: CUT_W, h: 708 },
-    { x: 47,  y: 877, w: CUT_W, h: 708 },
-    { x: 612, y: 877, w: CUT_W, h: 708 }
+    { x: 47,  y: 177, w: CUT_W, h: 675 },
+    { x: 612, y: 177, w: CUT_W, h: 675 },
+    { x: 47,  y: 876, w: CUT_W, h: 675 },
+    { x: 612, y: 876, w: CUT_W, h: 675 }
+  ];
+  /* C07 처럼 카드 안쪽에 크림 테두리(물결 리본)를 두는 컨셉은 사진 블록을 30px 안으로 들입니다 (컷 43×60mm) */
+  var SLOTS_INSET = [
+    { x: 77,  y: 77,  w: 511, h: 708 },
+    { x: 612, y: 77,  w: 511, h: 708 },
+    { x: 77,  y: 809, w: 511, h: 708 },
+    { x: 612, y: 809, w: 511, h: 708 }
   ];
 
   /* ---- 카드 좌표 그리기 도우미 ---- */
+  function faceBox(W, H) {
+    var fw = W * FACE_W, fh = H * FACE_H;
+    return { x0: (W - fw) / 2, y0: (H - fh) / 2, x1: (W + fw) / 2, y1: (H + fh) / 2 };
+  }
   function fillPrintArea(ctx, color) {
     ctx.fillStyle = color;
     ctx.fillRect(PRINT_X, PRINT_Y, PRINT_W, PRINT_H);
@@ -2314,18 +2328,439 @@ button:focus-visible {
     ctx.restore();
   }
 
-  /* ---- 컨셉 정의 (v1.6.0 핵심 4종) ---- */
+  /* ======================================================================
+     v1.6.1 — 컷 테두리 "모양" 엔진
+     1~6컷은 테두리 모양 자체가 다릅니다. 아래 세 곳이 모두 같은 함수를 씁니다.
+       · STEP 2 뷰파인더 실시간 오버레이 (drawCaptureFrame)
+       · STEP 3 선택 썸네일 (getCutDecoPreviewUrl)
+       · 최종 1200×1800 합성 (paintConceptCard)
+       index 0 rect     직사각 + 코너 포인트
+       index 1 wave     굵은 웨이브(스캘럽) 테두리
+       index 2 arch     아치(돔) 창
+       index 3 double   더블라인 라운드
+       index 4 stamp    우표 톱니(티켓 + 스텁)
+       index 5 polaroid 폴라로이드(와이드 웨이브 + 두꺼운 아래 여백)
+     ====================================================================== */
+  var CUT_SHAPES = ['rect', 'wave', 'arch', 'double', 'stamp', 'polaroid'];
+  var CUT_SHAPE_NAMES = ['직사각+코너 포인트', '굵은 웨이브(스캘럽)', '아치(돔)',
+                         '더블라인 라운드', '우표 톱니(티켓)', '폴라로이드(와이드 웨이브)'];
+  var SHAPE_GEOM = {
+    rect:     { inset: 10 },
+    wave:     { inset: 36, amp: 12, lobesX: 8, lobesY: 11 },
+    arch:     { inset: 12 },
+    double:   { inset: 26, radius: 34, outerInset: 8 },
+    stamp:    { inset: 12, stub: 74, notch: 11, step: 46 },
+    polaroid: { inset: 12, bottom: 78, radius: 16, amp: 11, lobes: 3 }
+  };
+
+  function cutShapeId(cutIndex) {
+    var n = CUT_SHAPES.length;
+    return CUT_SHAPES[((cutIndex % n) + n) % n];
+  }
+
+  /* 위·아래는 lobesX, 좌·우는 lobesY 개의 물결 — 안쪽으로 파도치는 스캘럽 */
+  function wavyRectPath(ctx, x, y, w, h, amp, lobesX, lobesY) {
+    var steps = 48;
+    function edge(x0, y0, x1, y1, lobes, nx, ny) {
+      for (var i = 1; i <= steps; i++) {
+        var t = i / steps;
+        var px = x0 + (x1 - x0) * t;
+        var py = y0 + (y1 - y0) * t;
+        var taper = 0.35 + 0.65 * Math.sin(Math.PI * t);
+        var off = Math.sin(t * Math.PI * 2 * lobes) * amp * taper;
+        ctx.lineTo(px + nx * off, py + ny * off);
+      }
+    }
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    edge(x, y, x + w, y, lobesX, 0, 1);
+    edge(x + w, y, x + w, y + h, lobesY, -1, 0);
+    edge(x + w, y + h, x, y + h, lobesX, 0, -1);
+    edge(x, y + h, x, y, lobesY, 1, 0);
+    ctx.closePath();
+  }
+
+  /* 위가 반원인 아치 창 */
+  function archPath(ctx, x, y, w, h) {
+    var r = w / 2;
+    ctx.beginPath();
+    ctx.moveTo(x, y + h);
+    ctx.lineTo(x, y + r);
+    ctx.arc(x + r, y + r, r, Math.PI, 0, false);
+    ctx.lineTo(x + w, y + h);
+    ctx.closePath();
+  }
+
+  function roundRectPath(ctx, x, y, w, h, r) {
+    var rr = Math.min(r, Math.min(w, h) / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.lineTo(x + w - rr, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+    ctx.lineTo(x + w, y + h - rr);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+    ctx.lineTo(x + rr, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+    ctx.lineTo(x, y + rr);
+    ctx.quadraticCurveTo(x, y, x + rr, y);
+    ctx.closePath();
+  }
+
+  /* 폴라로이드 — 위는 라운드, 아래는 넓은 물결 */
+  function polaroidPath(ctx, x, y, w, h, rad, amp, lobes) {
+    var rr = Math.min(rad, w / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.lineTo(x + w - rr, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+    ctx.lineTo(x + w, y + h);
+    var steps = 60;
+    for (var i = 1; i <= steps; i++) {
+      var t = i / steps;
+      ctx.lineTo(x + w - w * t, y + h + Math.sin(t * Math.PI * 2 * lobes) * amp);
+    }
+    ctx.lineTo(x, y + rr);
+    ctx.quadraticCurveTo(x, y, x + rr, y);
+    ctx.closePath();
+  }
+
+  function windowPath(ctx, shapeId, W, H) {
+    var g = SHAPE_GEOM[shapeId] || SHAPE_GEOM.rect;
+    if (shapeId === 'wave') {
+      wavyRectPath(ctx, g.inset, g.inset, W - g.inset * 2, H - g.inset * 2, g.amp, g.lobesX, g.lobesY);
+    } else if (shapeId === 'arch') {
+      archPath(ctx, g.inset, g.inset, W - g.inset * 2, H - g.inset * 2);
+    } else if (shapeId === 'double') {
+      roundRectPath(ctx, g.inset, g.inset, W - g.inset * 2, H - g.inset * 2, g.radius);
+    } else if (shapeId === 'stamp') {
+      ctx.beginPath();
+      ctx.rect(g.inset, g.inset, W - g.inset * 2 - g.stub, H - g.inset * 2);
+    } else if (shapeId === 'polaroid') {
+      polaroidPath(ctx, g.inset, g.inset, W - g.inset * 2, H - g.inset * 2 - g.bottom, g.radius, g.amp, g.lobes);
+    } else {
+      ctx.beginPath();
+      ctx.rect(g.inset, g.inset, W - g.inset * 2, H - g.inset * 2);
+    }
+  }
+
+  /* 우표 톱니 — 창 사각형에서 반원 홈을 evenodd로 빼냅니다 (스텁 오른쪽 여백은 사진 없음)
+     strokeOnly=true 이면 안쪽을 향한 반원만 그립니다(테두리 선용). */
+  function stampNotches(ctx, g, W, H, strokeOnly) {
+    var x = g.inset, y = g.inset;
+    var w = W - g.inset * 2 - g.stub, h = H - g.inset * 2;
+    var r = g.notch, cx, cy;
+    for (cx = x + g.step / 2; cx < x + w - r; cx += g.step) {
+      if (strokeOnly) {
+        ctx.moveTo(cx - r, y); ctx.arc(cx, y, r, Math.PI, 0, true);
+        ctx.moveTo(cx + r, y + h); ctx.arc(cx, y + h, r, 0, Math.PI, true);
+      } else {
+        ctx.moveTo(cx + r, y); ctx.arc(cx, y, r, 0, Math.PI * 2);
+        ctx.moveTo(cx + r, y + h); ctx.arc(cx, y + h, r, 0, Math.PI * 2);
+      }
+    }
+    for (cy = y + g.step / 2; cy < y + h - r; cy += g.step) {
+      if (strokeOnly) {
+        ctx.moveTo(x, cy - r); ctx.arc(x, cy, r, -Math.PI / 2, Math.PI / 2, false);
+      } else {
+        ctx.moveTo(x + r, cy); ctx.arc(x, cy, r, 0, Math.PI * 2);
+      }
+    }
+  }
+
+  /* 창 모양대로 클립 — 합성·썸네일·마스크 검증이 모두 이 함수를 씁니다 */
+  function clipWindow(ctx, shapeId, W, H) {
+    var g = SHAPE_GEOM[shapeId] || SHAPE_GEOM.rect;
+    ctx.beginPath();
+    if (shapeId === 'stamp') {
+      ctx.rect(g.inset, g.inset, W - g.inset * 2 - g.stub, H - g.inset * 2);
+      stampNotches(ctx, g, W, H);
+      ctx.clip('evenodd');
+      return;
+    }
+    windowPath(ctx, shapeId, W, H);
+    ctx.clip();
+  }
+
+  /* ---- 손그림 도형 (모두 컷 좌표 기준 · 70~140px 규모로 크게 씁니다) ---- */
+  function sparkle(ctx, cx, cy, r, color) {
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - r);
+    ctx.quadraticCurveTo(cx + r * 0.16, cy - r * 0.16, cx + r, cy);
+    ctx.quadraticCurveTo(cx + r * 0.16, cy + r * 0.16, cx, cy + r);
+    ctx.quadraticCurveTo(cx - r * 0.16, cy + r * 0.16, cx - r, cy);
+    ctx.quadraticCurveTo(cx - r * 0.16, cy - r * 0.16, cx, cy - r);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  /* 전구 스파클 — 채운 점 + 짧은 광선 4개 */
+  function bulb(ctx, cx, cy, r, color) {
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = Math.max(4, r * 0.8);
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(cx - r * 1.85, cy); ctx.lineTo(cx - r * 1.35, cy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx + r * 1.35, cy); ctx.lineTo(cx + r * 1.85, cy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, cy - r * 1.85); ctx.lineTo(cx, cy - r * 1.35); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, cy + r * 1.35); ctx.lineTo(cx, cy + r * 1.85); ctx.stroke();
+    ctx.restore();
+  }
+
+  /* 손글씨 — 기기 기본 스크립트 폰트 (외부 폰트 없음) */
+  function scriptText(ctx, text, x, y, size, color, align, rot) {
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.textAlign = align || 'center';
+    ctx.textBaseline = 'alphabetic';
+    if (rot) {
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.translate(-x, -y);
+    }
+    setFont(ctx, 400, size, FONT_SCRIPT, 'italic');
+    ctx.fillText(text, x, y);
+    ctx.restore();
+  }
+
+  /* 손글씨 밑줄 — 살짝 휘는 골드 선 */
+  function underlineSwoosh(ctx, x1, x2, y, color) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = LINE;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x1, y);
+    ctx.quadraticCurveTo((x1 + x2) / 2, y + 9, x2, y - 3);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  /* 손그림 눈사람 — cx 중심, baseY 아래 기준선, s 전체 높이 */
+  function snowmanGlyph(ctx, cx, baseY, s, line, fill) {
+    var rb = s * 0.27, rh = s * 0.175;
+    var cyb = baseY - rb;
+    var cyh = cyb - rb - rh * 0.82;
+    var lw = Math.max(6, s * 0.052);
+    ctx.save();
+    ctx.lineWidth = lw;
+    ctx.strokeStyle = line;
+    ctx.fillStyle = fill || '#FFFFFF';
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    // 몸통 · 머리
+    ctx.beginPath(); ctx.arc(cx, cyb, rb, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cyh, rh, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // 모자
+    ctx.beginPath();
+    ctx.moveTo(cx - rh * 1.12, cyh - rh * 0.66);
+    ctx.lineTo(cx + rh * 1.12, cyh - rh * 0.66);
+    ctx.lineTo(cx + rh * 0.30, cyh - rh * 2.02);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx - rh * 1.3, cyh - rh * 0.66);
+    ctx.lineTo(cx + rh * 1.3, cyh - rh * 0.66);
+    ctx.stroke();
+    // 눈 · 단추
+    ctx.fillStyle = line;
+    var er = Math.max(2.6, s * 0.021);
+    ctx.beginPath(); ctx.arc(cx - rh * 0.38, cyh - rh * 0.06, er, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx + rh * 0.38, cyh - rh * 0.06, er, 0, Math.PI * 2); ctx.fill();
+    for (var i = 0; i < 3; i++) {
+      ctx.beginPath(); ctx.arc(cx, cyb - rb * 0.34 + i * rb * 0.42, er * 0.9, 0, Math.PI * 2); ctx.fill();
+    }
+    // 나뭇가지 팔
+    ctx.strokeStyle = line;
+    ctx.beginPath(); ctx.moveTo(cx - rb * 0.92, cyb - rb * 0.18); ctx.lineTo(cx - rb * 1.78, cyb - rb * 0.60); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx - rb * 1.52, cyb - rb * 0.38); ctx.lineTo(cx - rb * 1.90, cyb - rb * 0.30); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx + rb * 0.92, cyb - rb * 0.18); ctx.lineTo(cx + rb * 1.78, cyb - rb * 0.60); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx + rb * 1.52, cyb - rb * 0.38); ctx.lineTo(cx + rb * 1.90, cyb - rb * 0.30); ctx.stroke();
+    ctx.restore();
+  }
+
+  /* 손그림 종 — cx,cy 중심, s 높이 */
+  function bellGlyph(ctx, cx, cy, s, color, lw) {
+    var w = s * 0.64, h = s;
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lw;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cx - w * 0.50, cy + h * 0.28);
+    ctx.quadraticCurveTo(cx - w * 0.46, cy - h * 0.06, cx - w * 0.27, cy - h * 0.26);
+    ctx.quadraticCurveTo(cx - w * 0.17, cy - h * 0.40, cx, cy - h * 0.40);
+    ctx.quadraticCurveTo(cx + w * 0.17, cy - h * 0.40, cx + w * 0.27, cy - h * 0.26);
+    ctx.quadraticCurveTo(cx + w * 0.46, cy - h * 0.06, cx + w * 0.50, cy + h * 0.28);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx - w * 0.56, cy + h * 0.28);
+    ctx.lineTo(cx + w * 0.56, cy + h * 0.28);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx, cy + h * 0.40, Math.max(4, s * 0.045), 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(cx, cy - h * 0.48, Math.max(3, s * 0.045), Math.PI, 0);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  /* 손그림 트리 — cx 중심, baseY 아래, s 높이 */
+  function treeGlyph(ctx, cx, baseY, s, color, lw) {
+    var w = s * 0.72;
+    var h = s * 0.78;
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lw;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    for (var i = 0; i < 3; i++) {
+      var top = baseY - s + i * h * 0.25;
+      var half = w * (0.30 + i * 0.20);
+      var bottom = baseY - h * 0.20 + i * h * 0.13;
+      ctx.beginPath();
+      ctx.moveTo(cx, top);
+      ctx.lineTo(cx + half, bottom);
+      ctx.lineTo(cx - half, bottom);
+      ctx.closePath();
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.moveTo(cx, baseY - s * 0.16);
+    ctx.lineTo(cx, baseY);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  /* 오너먼트 볼 — 매다는 줄 + 고리 + 공 + 하이라이트 */
+  function ornamentGlyph(ctx, cx, cy, r, color, lw) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lw;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(cx, cy - r * 1.52); ctx.lineTo(cx, cy - r * 1.06); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx - r * 0.55, cy - r * 0.34);
+    ctx.arc(cx, cy, r * 0.62, Math.PI * 1.16, Math.PI * 1.58, false);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.rect(cx - r * 0.22, cy - r * 1.06, r * 0.44, r * 0.22);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  /* 기타 라인 — x,y 좌상단, w 몸통 폭, h 전체 높이 (몸통 + 넥 + 헤드) */
+  function guitarLine(ctx, x, y, w, h, color, lw) {
+    var cx = x + w / 2;
+    var rb = w * 0.44;                 // 아래 몸통 반지름
+    var rt = w * 0.31;                 // 위 몸통 반지름
+    var cyb = y + h - rb;              // 아래 몸통 중심
+    var cyt = cyb - rb - rt;           // 위 몸통 중심
+    var waist = (cyb + cyt) / 2;
+    var wy = w * 0.19;                 // 허리 반폭
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = lw;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    // 몸통 실루엣 — 위·아래 원 + 잘록한 허리
+    ctx.beginPath();
+    ctx.moveTo(cx - rt, cyt);
+    ctx.bezierCurveTo(cx - rt * 1.14, cyt + rt * 0.66, cx - wy * 1.08, waist - rt * 0.26, cx - wy, waist);
+    ctx.bezierCurveTo(cx - wy * 1.08, waist + rt * 0.26, cx - rb * 1.05, cyb - rb * 0.52, cx - rb, cyb);
+    ctx.arc(cx, cyb, rb, Math.PI, 0, true);
+    ctx.bezierCurveTo(cx + rb * 1.05, cyb - rb * 0.52, cx + wy * 1.08, waist + rt * 0.26, cx + wy, waist);
+    ctx.bezierCurveTo(cx + wy * 1.08, waist - rt * 0.26, cx + rt * 1.14, cyt + rt * 0.66, cx + rt, cyt);
+    ctx.arc(cx, cyt, rt, 0, Math.PI, true);
+    ctx.closePath();
+    ctx.stroke();
+    // 사운드홀 + 브리지
+    ctx.beginPath(); ctx.arc(cx, cyt + rt * 0.34, rt * 0.32, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx - w * 0.13, cyb + rb * 0.16);
+    ctx.lineTo(cx + w * 0.13, cyb + rb * 0.16);
+    ctx.stroke();
+    // 넥 + 헤드 (채움)
+    ctx.fillRect(cx - w * 0.034, y + 20, w * 0.068, cyt - rt - y - 18);
+    ctx.fillRect(cx - w * 0.085, y + 3, w * 0.17, 18);
+    ctx.beginPath(); ctx.arc(cx - w * 0.070, y + 12, Math.max(3, w * 0.035), 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx + w * 0.070, y + 12, Math.max(3, w * 0.035), 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  /* 와인병 라인 */
+  function bottleGlyph(ctx, x, y, w, h, color, lw) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lw;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x + w * 0.34, y);
+    ctx.lineTo(x + w * 0.66, y);
+    ctx.lineTo(x + w * 0.66, y + h * 0.22);
+    ctx.quadraticCurveTo(x + w * 0.98, y + h * 0.30, x + w * 0.98, y + h * 0.46);
+    ctx.lineTo(x + w * 0.98, y + h * 0.92);
+    ctx.quadraticCurveTo(x + w * 0.98, y + h, x + w * 0.84, y + h);
+    ctx.lineTo(x + w * 0.16, y + h);
+    ctx.quadraticCurveTo(x + w * 0.02, y + h, x + w * 0.02, y + h * 0.92);
+    ctx.lineTo(x + w * 0.02, y + h * 0.46);
+    ctx.quadraticCurveTo(x + w * 0.02, y + h * 0.30, x + w * 0.34, y + h * 0.22);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x + w * 0.10, y + h * 0.60);
+    ctx.lineTo(x + w * 0.90, y + h * 0.60);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x + w * 0.10, y + h * 0.80);
+    ctx.lineTo(x + w * 0.90, y + h * 0.80);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  /* 카드 바탕 흩뿌림 — 눈점·별 (컷 뒤는 사진이 덮으므로 바깥에만 보입니다) */
+  function scatterDots(ctx, color, count, seed, x0, y0, x1, y1) {
+    ctx.save();
+    ctx.fillStyle = color;
+    var s = seed || 7;
+    for (var i = 0; i < count; i++) {
+      s = (s * 1103515245 + 12345) % 2147483648;
+      var px = x0 + ((s >> 8) % 1000) / 1000 * (x1 - x0);
+      s = (s * 1103515245 + 12345) % 2147483648;
+      var py = y0 + ((s >> 8) % 1000) / 1000 * (y1 - y0);
+      s = (s * 1103515245 + 12345) % 2147483648;
+      var r = 3 + ((s >> 9) % 5);
+      ctx.beginPath();
+      ctx.arc(px, py, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  /* ---- 컨셉 정의 (v1.6.1 핵심 4종) ---- */
   var CONCEPTS = [
     // -----------------------------------------------------------------------
-    // C01 REVIVAL — 부흥 · 결① (크림 격자 + 다크레드 활자·별 + 골드 별)
+    // C01 REVIVAL — 부흥 · 결① (크림 격자 + 흩뿌린 눈점·별 + 다크레드 활자)
     // -----------------------------------------------------------------------
     {
       id: 'c01', code: 'C01', name: 'REVIVAL', axis: '부흥', gyeol: '결①',
-      mood: '크림 격자 · 다크레드 · 골드 별',
+      mood: '크림 격자 · 눈점·별 · 과감한 볼드 영문',
       subtitle: 'REVIVAL IS HERE',
       footer: EVENT_FOOTER,
       swatches: ['#F7F1E3', '#7A1F2B', '#C9A227'],
       colors: { paper: '#F7F1E3', grid: '#E3D6C3', ink: '#7A1F2B', gold: '#C9A227', text: '#2A211C' },
+      cut: { matte: '#FFFFFF', line: '#7A1F2B', accent: '#C9A227' },
       slots: SLOTS_STD,
       bg: function (ctx) {
         var c = this.colors;
@@ -2347,95 +2782,123 @@ button:focus-visible {
           ctx.beginPath(); ctx.moveTo(PRINT_X, Math.round(y) + 0.5); ctx.lineTo(PRINT_X + PRINT_W, Math.round(y) + 0.5); ctx.stroke();
         }
         ctx.restore();
+        // 흩뿌린 눈점 — 격자 위에 작은 점 (컷 뒤는 사진이 덮습니다)
+        scatterDots(ctx, '#D8C4A8', 42, 19, PRINT_X + 4, PRINT_Y + 4, PRINT_X + PRINT_W - 4, PRINT_Y + PRINT_H - 4);
+        scatterDots(ctx, c.gold, 16, 53, PRINT_X + 10, 1530, PRINT_X + PRINT_W - 10, 1746);
       },
       chrome: function (ctx) {
         var c = this.colors;
         ctx.save();
         ctx.textBaseline = 'alphabetic';
-        // 서브 카피 (위계: 서브 → 고정 줄)
-        setFont(ctx, 700, 62, FONT_SANS);
-        var tw = trackedWidth(ctx, this.subtitle, 3);
+        // 손글씨 포인트 (밴드 위) — 크게
+        scriptText(ctx, 'joy to the world', 600, 1596, 66, c.ink, 'center');
+        // 과감한 볼드 영문 — 하단
+        ctx.fillStyle = c.ink;
+        setFont(ctx, 800, 96, FONT_SANS);
+        drawTracked(ctx, this.subtitle, 600, 1682, 6, 'center');
+        // 양끝 별 + 골드 선
+        starShape(ctx, 96, 1648, 20, { color: c.gold });
+        starShape(ctx, 1104, 1648, 20, { color: c.gold });
         ctx.strokeStyle = c.gold;
         ctx.lineWidth = LINE;
-        ctx.beginPath(); ctx.moveTo(600 - tw / 2 - 100, 1628); ctx.lineTo(600 - tw / 2 - 34, 1628); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(600 + tw / 2 + 34, 1628); ctx.lineTo(600 + tw / 2 + 100, 1628); ctx.stroke();
-        starShape(ctx, 600 - tw / 2 - 126, 1628, 14, { color: c.gold });
-        starShape(ctx, 600 + tw / 2 + 126, 1628, 14, { color: c.gold });
-        ctx.fillStyle = c.ink;
-        ctx.textAlign = 'center';
-        drawTracked(ctx, this.subtitle, 600, 1650, 3, 'center');
+        ctx.beginPath(); ctx.moveTo(130, 1642); ctx.lineTo(196, 1642); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(1004, 1642); ctx.lineTo(1070, 1642); ctx.stroke();
         // 고정 줄
         ctx.fillStyle = c.text;
-        setFont(ctx, 600, 38, FONT_SANS);
-        drawTracked(ctx, this.footer, 600, 1720, 2.4, 'center');
+        setFont(ctx, 700, 40, FONT_SANS);
+        drawTracked(ctx, this.footer, 600, 1736, 3, 'center');
         ctx.restore();
       },
-      // 1~6컷 — 별이 "하나씩" 늘지 않고 각 컷이 독립적으로 완결됩니다(순서 서사 없음)
+      // 1~6컷 — 컷 번호마다 손그림 장식이 다르고, 모양은 CUT_SHAPES 순서를 따릅니다
       decos: [
-        function (ctx) {                                   // 1컷 · 골드 별 1개 (좌상)
-          starShape(ctx, 20, 20, 15, { color: '#C9A227' });
+        function (ctx, W, H) {                             // 1컷 · 손그림 눈사람 (좌하) + 별
+          snowmanGlyph(ctx, 88, H - 16, 150, '#7A1F2B', '#FFFFFF');
+          starShape(ctx, 176, H - 78, 21, { color: '#C9A227' });
+          starShape(ctx, 206, H - 40, 11, { color: '#C9A227' });
+          sparkle(ctx, 214, H - 116, 13, '#C9A227');
         },
-        function (ctx) {                                   // 2컷 · 골드 별 2개 (우상)
-          starShape(ctx, 521, 17, 15, { color: '#C9A227' });
-          starShape(ctx, 521, 47, 9, { color: '#C9A227' });
+        function (ctx, W, H) {                             // 2컷 · 큰 골드 별 (우상) + 작은 별·스파클
+          starShape(ctx, W - 58, 64, 40, { color: '#C9A227' });
+          starShape(ctx, W - 118, 122, 16, { color: '#C9A227' });
+          starShape(ctx, W - 36, 130, 10, { color: '#C9A227' });
+          sparkle(ctx, W - 104, 34, 13, '#C9A227');
+          bulb(ctx, W - 18, 30, 5, '#C9A227');
         },
-        function (ctx, W, H) {                             // 3컷 · 별 + 손글씨 amen (우하)
-          starShape(ctx, 521, 19, 13, { color: '#C9A227' });
-          ctx.save();
-          ctx.fillStyle = '#7A1F2B';
-          ctx.textAlign = 'right';
-          setFont(ctx, 400, 30, FONT_SCRIPT, 'italic');
-          ctx.fillText('amen', 524, H - 8);
-          ctx.restore();
+        function (ctx, W, H) {                             // 3컷 · 손글씨 amen (우하) + 별·밑줄
+          scriptText(ctx, 'amen', W - 16, H - 44, 88, '#7A1F2B', 'right');
+          underlineSwoosh(ctx, W - 196, W - 20, H - 20, '#C9A227');
+          starShape(ctx, W - 42, H - 140, 23, { color: '#C9A227' });
+          sparkle(ctx, W - 92, H - 192, 12, '#C9A227');
         },
-        function (ctx) {                                   // 4컷 · 별 테두리 점선 3개 (상단 밴드)
-          [140, 271, 402].forEach(function (x) {
-            starShape(ctx, x, 18, 13, { color: '#C9A227', stroke: true, lineWidth: LINE });
+        function (ctx, W, H) {                             // 4컷 · 큰 별 테두리 3개 (상단) + 스파클
+          [116, 270, 424].forEach(function (x) {
+            starShape(ctx, x, 64, 31, { color: '#C9A227', stroke: true, lineWidth: 8 });
           });
+          sparkle(ctx, 44, 116, 12, '#C9A227');
+          sparkle(ctx, 496, 118, 12, '#C9A227');
+          bulb(ctx, 194, 20, 5, '#C9A227');
+          bulb(ctx, 348, 20, 5, '#C9A227');
         },
-        function (ctx, W, H) {                             // 5컷 · 별 + 얇은 골드 선 (좌하)
-          starShape(ctx, 20, 664, 13, { color: '#C9A227' });
+        function (ctx, W, H) {                             // 5컷 · 손그림 트리 (우하) + 별·골드 선
+          treeGlyph(ctx, W - 96, H - 18, 142, '#7A1F2B', 8);
+          starShape(ctx, W - 96, H - 156, 19, { color: '#C9A227' });
+          starShape(ctx, 148, H - 62, 17, { color: '#C9A227' });
           ctx.save();
           ctx.strokeStyle = '#C9A227';
           ctx.lineWidth = LINE;
-          ctx.beginPath(); ctx.moveTo(40, H - 12); ctx.lineTo(216, H - 12); ctx.stroke();
+          ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(24, H - 74); ctx.lineTo(214, H - 74); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(24, H - 48); ctx.lineTo(152, H - 48); ctx.stroke();
           ctx.restore();
         },
-        function (ctx, W, H) {                             // 6컷 · 별 없음 + 손글씨 He is here
-          ctx.save();
-          ctx.fillStyle = '#7A1F2B';
-          ctx.textAlign = 'center';
-          setFont(ctx, 400, 30, FONT_SCRIPT, 'italic');
-          ctx.fillText('He is here', W / 2, H - 8);
-          ctx.restore();
+        function (ctx, W, H) {                             // 6컷 · 손글씨 He is here (하단) + 별 2
+          scriptText(ctx, 'He is here', W / 2, H - 62, 80, '#7A1F2B', 'center');
+          underlineSwoosh(ctx, W / 2 - 118, W / 2 + 118, H - 38, '#C9A227');
+          starShape(ctx, 58, H - 132, 19, { color: '#C9A227' });
+          starShape(ctx, W - 58, H - 132, 19, { color: '#C9A227' });
         }
       ]
     },
 
     // -----------------------------------------------------------------------
-    // C02 THE GIFT — 부흥 · 결② (딥레드 띠 + 골드 스크립트 · 매거진 커버)
-    //   전면 딥레드 금지: 상단 8mm·하단 14mm 띠만, 컷 뒤는 크림
+    // C02 THE GIFT — 부흥 · 결② (딥레드 상·하단 띠 · 골드 스크립트 · 오너먼트)
+    //   전면 딥레드 금지: 상단 10mm·하단 16.5mm 띠만, 컷 뒤는 크림
     // -----------------------------------------------------------------------
     {
       id: 'c02', code: 'C02', name: 'THE GIFT', axis: '부흥', gyeol: '결②',
-      mood: '딥레드 띠 · 골드 스크립트',
+      mood: '딥레드 띠 · 골드 오너먼트 · 큰 스크립트',
       subtitle: 'THE GREATEST GIFT',
       footer: EVENT_FOOTER,
       swatches: ['#6E1220', '#C9A227', '#F7F1E3'],
       colors: { paper: '#F7F1E3', deep: '#6E1220', gold: '#C9A227' },
+      cut: { matte: '#FFFFFF', line: '#6E1220', accent: '#C9A227' },
       slots: SLOTS_BAND8,
       bg: function (ctx) {
         var c = this.colors;
         ctx.fillStyle = '#FFFFFF';
         ctx.fillRect(0, 0, CARD_W, CARD_H);
         fillPrintArea(ctx, c.paper);
-        fillPrintBand(ctx, PRINT_Y, 8 * MM, c.deep);          // 상단 8mm 띠
-        fillPrintBand(ctx, 1588, 165, c.deep);                // 하단 14mm 띠
+        fillPrintBand(ctx, PRINT_Y, 118, c.deep);             // 상단 10mm 띠
+        fillPrintBand(ctx, 1558, 195, c.deep);                // 하단 16.5mm 띠
         // 딥레드 면 경계의 골드 헤어라인 (면 위 흰 세리프 금지 → 선도 골드만)
         ctx.strokeStyle = c.gold;
         ctx.lineWidth = LINE;
-        ctx.beginPath(); ctx.moveTo(PRINT_X, PRINT_Y + 8 * MM); ctx.lineTo(PRINT_X + PRINT_W, PRINT_Y + 8 * MM); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(PRINT_X, 1588); ctx.lineTo(PRINT_X + PRINT_W, 1588); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(PRINT_X, PRINT_Y + 118); ctx.lineTo(PRINT_X + PRINT_W, PRINT_Y + 118); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(PRINT_X, 1558); ctx.lineTo(PRINT_X + PRINT_W, 1558); ctx.stroke();
+        // 띠 위 골드 오너먼트·스파클 전구
+        var xs = [74, 1126];
+        xs.forEach(function (x) {
+          ornamentGlyph(ctx, x, 112, 20, c.gold, LINE);
+          bulb(ctx, x < 600 ? x + 38 : x - 38, 62, 5, c.gold);
+          bulb(ctx, x < 600 ? x + 38 : x - 38, 100, 5, c.gold);
+        });
+        // 하단 띠 — 리본·별·전구
+        starShape(ctx, 100, 1642, 26, { color: c.gold });
+        starShape(ctx, 1100, 1642, 26, { color: c.gold });
+        bulb(ctx, 168, 1606, 5, c.gold);
+        bulb(ctx, 1032, 1606, 5, c.gold);
+        bulb(ctx, 168, 1690, 5, c.gold);
+        bulb(ctx, 1032, 1690, 5, c.gold);
       },
       chrome: function (ctx) {
         var c = this.colors;
@@ -2443,74 +2906,97 @@ button:focus-visible {
         ctx.textBaseline = 'alphabetic';
         // 상단 띠 — 고정 줄 (딥레드 위 골드 Bold)
         ctx.fillStyle = c.gold;
-        setFont(ctx, 700, 48, FONT_SANS);
-        drawTracked(ctx, this.footer, 600, 113, 2.6, 'center');
-        // 하단 띠 — 골드 스크립트 The Gift + 서브
+        setFont(ctx, 800, 46, FONT_SANS);
+        drawTracked(ctx, this.footer, 600, 116, 2.2, 'center');
+        // 하단 띠 — 골드 스크립트 + 서브
         ctx.fillStyle = c.gold;
         ctx.textAlign = 'center';
-        setFont(ctx, 400, 84, FONT_SCRIPT, 'italic');
-        ctx.fillText('The Gift', 600, 1678);
-        setFont(ctx, 700, 46, FONT_SANS);
-        drawTracked(ctx, this.subtitle, 600, 1740, 3.4, 'center');
+        setFont(ctx, 400, 100, FONT_SCRIPT, 'italic');
+        ctx.fillText('The Gift', 600, 1656);
+        setFont(ctx, 800, 50, FONT_SANS);
+        drawTracked(ctx, this.subtitle, 600, 1726, 5, 'center');
         ctx.restore();
       },
       decos: [
-        function (ctx) {                                   // 1컷 · 골드 빛 점 3개 (우상 대각)
-          dot(ctx, 529, 24, 5.2, '#C9A227');
-          dot(ctx, 521, 43, 5.2, '#C9A227');
-          dot(ctx, 513, 62, 5.2, '#C9A227');
+        function (ctx, W, H) {                             // 1컷 · 큰 골드 종 (좌하) + 빛 점
+          bellGlyph(ctx, 80, H - 50, 110, '#C9A227', 8);
+          bulb(ctx, 24, H - 168, 5, '#C9A227');
+          bulb(ctx, 132, H - 128, 5, '#C9A227');
+          starShape(ctx, 150, H - 26, 15, { color: '#C9A227' });
         },
-        function (ctx, W, H) {                             // 2컷 · 골드 얇은 테두리 (컷 안쪽 1mm)
+        function (ctx, W, H) {                             // 2컷 · 골드 트리플 웨이브 프레임 + 리본 + 스파클
+          // 골드 두꺼운 액자(14px) + 얇은 안쪽 선 + 모서리 다이아
+          ctx.save();
+          ctx.strokeStyle = '#C9A227';
+          ctx.lineJoin = 'round';
+          ctx.lineWidth = 14;
+          roundRectPath(ctx, 52, 52, W - 104, H - 104, 30);
+          ctx.stroke();
+          ctx.lineWidth = LINE;
+          roundRectPath(ctx, 80, 80, W - 160, H - 160, 14);
+          ctx.stroke();
+          ctx.fillStyle = '#C9A227';
+          [[52, 52], [W - 52, 52], [52, H - 52], [W - 52, H - 52]].forEach(function (p) {
+            ctx.save();
+            ctx.translate(p[0], p[1]);
+            ctx.rotate(Math.PI / 4);
+            ctx.fillRect(-11, -11, 22, 22);
+            ctx.restore();
+          });
+          ctx.restore();
+          ribbonGlyph(ctx, W - 92, 102, 88, '#C9A227', 8);
+          sparkle(ctx, 96, H - 108, 14, '#C9A227');
+          sparkle(ctx, W - 96, H - 76, 12, '#C9A227');
+        },
+        function (ctx, W, H) {                             // 3컷 · 손글씨 for you (좌하) + 빛 점
+          scriptText(ctx, 'for you', 20, H - 66, 100, '#6E1220', 'left');
+          underlineSwoosh(ctx, 24, 252, H - 40, '#C9A227');
+          bulb(ctx, 300, H - 58, 6, '#C9A227');
+          bulb(ctx, 336, H - 30, 5, '#C9A227');
+          starShape(ctx, 270, H - 96, 15, { color: '#C9A227' });
+        },
+        function (ctx, W, H) {                             // 4컷 · 큰 리본 (우하) + 스파클
+          ribbonGlyph(ctx, W - 96, H - 78, 132, '#C9A227', 8);
+          sparkle(ctx, W - 196, H - 40, 13, '#C9A227');
+          sparkle(ctx, W - 32, H - 132, 11, '#C9A227');
+          bulb(ctx, W - 210, H - 120, 5, '#C9A227');
+        },
+        function (ctx, W, H) {                             // 5컷 · 오너먼트 볼 (우상) + 전구
+          ornamentGlyph(ctx, 96, 96, 40, '#C9A227', 8);
+          bulb(ctx, 186, 52, 6, '#C9A227');
+          bulb(ctx, 40, 158, 5, '#C9A227');
+          starShape(ctx, 196, 128, 15, { color: '#C9A227' });
+        },
+        function (ctx, W, H) {                             // 6컷 · 12·24 스탬프 + 큰 별 (하단)
           ctx.save();
           ctx.strokeStyle = '#C9A227';
           ctx.lineWidth = LINE;
-          ctx.strokeRect(7 + LINE * 0.5, 7 + LINE * 0.5, W - 14 - LINE, H - 14 - LINE);
+          ctx.strokeRect(300, H - 80, 222, 62);
           ctx.restore();
-        },
-        function (ctx, W, H) {                             // 3컷 · 손글씨 for you (좌하)
           ctx.save();
           ctx.fillStyle = '#C9A227';
-          ctx.textAlign = 'left';
-          setFont(ctx, 400, 32, FONT_SCRIPT, 'italic');
-          ctx.fillText('for you', 14, H - 8);
+          ctx.textAlign = 'center';
+          setFont(ctx, 800, 42, FONT_MONO);
+          ctx.fillText('12·24', 411, H - 37);
           ctx.restore();
-        },
-        function (ctx) {                                   // 4컷 · 리본 1개 (골드 라인, 우상)
-          ribbonGlyph(ctx, 486, 17, 28, '#C9A227', LINE);
-        },
-        function (ctx) {                                   // 5컷 · 빛 점 1개 + 선 2줄 (좌상)
-          dot(ctx, 18, 16, 5, '#C9A227');
-          ctx.save();
-          ctx.strokeStyle = '#C9A227';
-          ctx.lineWidth = LINE;
-          ctx.beginPath(); ctx.moveTo(16, 34); ctx.lineTo(16, 78); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(16 + LINE + 4, 34); ctx.lineTo(16 + LINE + 4, 64); ctx.stroke();
-          ctx.restore();
-        },
-        function (ctx, W, H) {                             // 6컷 · 스텁 각인 12·24 (골드 모노, 우하)
-          ctx.save();
-          ctx.fillStyle = '#C9A227';
-          ctx.textAlign = 'right';
-          setFont(ctx, 700, 28, FONT_MONO);
-          ctx.fillText('12·24', 528, H - 8);
-          ctx.strokeStyle = '#C9A227';
-          ctx.lineWidth = LINE;
-          ctx.beginPath(); ctx.moveTo(466, H - 24); ctx.lineTo(528, H - 24); ctx.stroke();
-          ctx.restore();
+          starShape(ctx, 228, H - 48, 26, { color: '#C9A227' });
+          bulb(ctx, 120, H - 50, 5, '#C9A227');
+          bulb(ctx, 148, H - 112, 5, '#C9A227');
         }
       ]
     },
 
     // -----------------------------------------------------------------------
-    // C04 ACOUSTIC NIGHT — 작은음악회 · 결① (크림 + 딥그린 하단 띠 + 골드 음표)
+    // C04 ACOUSTIC NIGHT — 작은음악회 · 결① (크림 + 딥그린 띠 + 큰 골드 음표)
     // -----------------------------------------------------------------------
     {
       id: 'c04', code: 'C04', name: 'ACOUSTIC NIGHT', axis: '작은음악회', gyeol: '결①',
-      mood: '크림 종이 · 딥그린 띠 · 골드 음표',
+      mood: '크림 종이 · 딥그린 띠 · 골드 기타·음표·별',
       subtitle: 'ACOUSTIC NIGHT',
       footer: EVENT_FOOTER,
       swatches: ['#F7F1E3', '#1F5A3C', '#C9A227'],
       colors: { paper: '#F7F1E3', green: '#1F5A3C', gold: '#C9A227', text: '#2A211C' },
+      cut: { matte: '#FFFFFF', line: '#1F5A3C', accent: '#C9A227' },
       slots: SLOTS_STD_SHORT,
       bg: function (ctx) {
         var c = this.colors;
@@ -2518,125 +3004,159 @@ button:focus-visible {
         ctx.fillRect(0, 0, CARD_W, CARD_H);
         fillPrintArea(ctx, c.paper);
         fillPrintBand(ctx, 1588, 165, c.green);                // 하단 14mm 띠
-        // 1mm 이하 미세 패턴은 레이저에서 뭉개지므로 넣지 않습니다 (C3070 기준)
+        // 띠 위 골드 기타 라인 + 음표 + 별 (큼직하게)
+        guitarLine(ctx, 66, 1590, 96, 158, c.gold, LINE);
+        noteGlyph(ctx, 'eighth', 1018, 1600, 92, c.gold);
+        starShape(ctx, 1108, 1640, 22, { color: c.gold });
+        sparkle(ctx, 1096, 1706, 14, c.gold);
+        scatterDots(ctx, '#E6D9C2', 34, 31, PRINT_X + 4, PRINT_Y + 4, PRINT_X + PRINT_W - 4, PRINT_Y + PRINT_H - 4);
       },
       chrome: function (ctx) {
         var c = this.colors;
         ctx.save();
         ctx.textBaseline = 'alphabetic';
-        // 제목 — 딥그린 (크림 위)
+        // 레트로 세리프 제목 (크림 위 딥그린)
         ctx.fillStyle = c.green;
         ctx.textAlign = 'center';
-        setFont(ctx, 700, 58, FONT_SANS);
-        drawTracked(ctx, this.subtitle, 600, 1568, 4.2, 'center');
+        setFont(ctx, 700, 58, FONT_SERIF);
+        drawTracked(ctx, this.subtitle, 600, 1556, 9, 'center');
         // 고정 줄 — 딥그린 위 골드 Bold
         ctx.fillStyle = c.gold;
-        setFont(ctx, 700, 50, FONT_SANS);
-        drawTracked(ctx, this.footer, 600, 1706, 2.8, 'center');
-        // 띠 양옆 골드 음표
-        noteGlyph(ctx, 'eighth', PRINT_X + 22, 1614, 46, c.gold);
-        noteGlyph(ctx, 'quarter', PRINT_X + PRINT_W - 52, 1614, 46, c.gold);
+        setFont(ctx, 800, 40, FONT_SANS);
+        drawTracked(ctx, this.footer, 604, 1700, 2.6, 'center');
         ctx.restore();
       },
       decos: [
-        function (ctx) {                                   // 1컷 · 4분음표 (좌상 8mm)
-          noteGlyph(ctx, 'quarter', 6, 4, 32, '#C9A227');
+        function (ctx, W, H) {                             // 1컷 · 큰 4분음표 (좌상) + 별
+          noteGlyph(ctx, 'quarter', 16, 14, 118, '#C9A227');
+          starShape(ctx, 132, 40, 20, { color: '#C9A227' });
+          sparkle(ctx, 30, 146, 12, '#C9A227');
         },
-        function (ctx) {                                   // 2컷 · 8분음표 (우상)
-          noteGlyph(ctx, 'eighth', 518, 4, 32, '#C9A227');
+        function (ctx, W, H) {                             // 2컷 · 큰 8분음표 (우상) + 스파클
+          noteGlyph(ctx, 'eighth', W - 104, 12, 118, '#C9A227');
+          starShape(ctx, W - 152, 132, 16, { color: '#C9A227' });
+          sparkle(ctx, W - 32, 146, 12, '#C9A227');
+          bulb(ctx, W - 30, 24, 5, '#C9A227');
         },
-        function (ctx, W, H) {                             // 3컷 · 2분음표 + play (우하)
-          noteGlyph(ctx, 'half', 518, H - 34, 32, '#C9A227');
-          ctx.save();
-          ctx.fillStyle = '#1F5A3C';
-          ctx.textAlign = 'right';
-          setFont(ctx, 400, 30, FONT_SCRIPT, 'italic');
-          ctx.fillText('play', 508, H - 8);
-          ctx.restore();
+        function (ctx, W, H) {                             // 3컷 · 손글씨 play (우하) + 2분음표
+          scriptText(ctx, 'play', W - 16, H - 66, 100, '#C9A227', 'right');
+          underlineSwoosh(ctx, W - 212, W - 20, H - 40, '#C9A227');
+          noteGlyph(ctx, 'half', W - 236, H - 150, 104, '#C9A227');
+          starShape(ctx, W - 40, H - 138, 17, { color: '#C9A227' });
         },
-        function (ctx, W, H) {                             // 4컷 · 쉼표 (좌하)
-          noteGlyph(ctx, 'rest', 8, H - 34, 32, '#C9A227');
+        function (ctx, W, H) {                             // 4컷 · 큰 4분쉼표 (좌하) + 별
+          noteGlyph(ctx, 'rest', 18, H - 142, 118, '#C9A227');
+          starShape(ctx, 150, H - 60, 20, { color: '#C9A227' });
+          sparkle(ctx, 130, H - 132, 12, '#C9A227');
+          bulb(ctx, 46, H - 24, 5, '#C9A227');
         },
-        function (ctx) {                                   // 5컷 · 겹8분음표 (상단 밴드)
-          noteGlyph(ctx, 'beam8', 242, 4, 32, '#C9A227');
+        function (ctx, W, H) {                             // 5컷 · 큰 겹8분음표 (상단) + 별
+          noteGlyph(ctx, 'beam8', 196, 10, 112, '#C9A227');
+          starShape(ctx, 128, 62, 18, { color: '#C9A227' });
+          starShape(ctx, W - 60, 74, 24, { color: '#C9A227' });
+          sparkle(ctx, 350, 40, 12, '#C9A227');
         },
-        function (ctx, W, H) {                             // 6컷 · 기타 줄 3줄 (하단 밴드)
+        function (ctx, W, H) {                             // 6컷 · 기타 줄 6줄 + 큰 8분음표 (하단)
           ctx.save();
           ctx.strokeStyle = '#C9A227';
           ctx.lineWidth = LINE;
-          for (var i = 0; i < 3; i++) {
-            var y = H - 32 + i * 12.5;
-            ctx.beginPath(); ctx.moveTo(40, y); ctx.lineTo(300, y); ctx.stroke();
+          ctx.lineCap = 'round';
+          for (var i = 0; i < 6; i++) {
+            var y = H - 152 + i * 12;
+            ctx.beginPath(); ctx.moveTo(22, y); ctx.lineTo(372, y); ctx.stroke();
           }
           ctx.restore();
+          noteGlyph(ctx, 'eighth', W - 116, H - 268, 116, '#C9A227');
+          starShape(ctx, W - 54, H - 122, 17, { color: '#C9A227' });
         }
       ]
     },
 
     // -----------------------------------------------------------------------
-    // C07 WINE & GRACE — 와인파티 · 결① (크림 + 버건디 0.6mm 라인)
+    // C07 WINE & GRACE — 와인파티 · 결① (크림 + 버건디 더블 물결 리본 테두리)
     // -----------------------------------------------------------------------
     {
       id: 'c07', code: 'C07', name: 'WINE & GRACE', axis: '와인파티', gyeol: '결①',
-      mood: '크림 · 버건디 라인 · 와인잔',
+      mood: '크림 · 버건디 더블 물결 리본 · 와인잔·포도 라인',
       subtitle: 'WINE & GRACE',
       footer: EVENT_FOOTER,
       swatches: ['#F7F1E3', '#7A1F2B', '#C9A227'],
       colors: { paper: '#F7F1E3', wine: '#7A1F2B', gold: '#C9A227', text: '#2A211C' },
-      slots: SLOTS_STD,
+      cut: { matte: '#FFFFFF', line: '#7A1F2B', accent: '#C9A227' },
+      slots: SLOTS_INSET,
       bg: function (ctx) {
         var c = this.colors;
         ctx.fillStyle = '#FFFFFF';
         ctx.fillRect(0, 0, CARD_W, CARD_H);
         fillPrintArea(ctx, c.paper);
-        // 버건디는 선과 활자에만 (면 채우기 없음 — 레이저 최안전)
+        // 버건디 더블 물결 리본 테두리 — 카드 사방 (0.6mm 선)
+        ctx.save();
         ctx.strokeStyle = c.wine;
         ctx.lineWidth = LINE;
-        ctx.beginPath(); ctx.moveTo(PRINT_X + 6, 1552); ctx.lineTo(PRINT_X + PRINT_W - 6, 1552); ctx.stroke();
+        [9, 23].forEach(function (inset) {
+          wavyRectPath(ctx, PRINT_X + inset, PRINT_Y + inset, PRINT_W - inset * 2, PRINT_H - inset * 2, 4.5, 26, 38);
+          ctx.stroke();
+        });
+        // 모서리 리본 매듭
+        [[PRINT_X + 34, PRINT_Y + 34], [PRINT_X + PRINT_W - 34, PRINT_Y + 34],
+         [PRINT_X + 34, PRINT_Y + PRINT_H - 34], [PRINT_X + PRINT_W - 34, PRINT_Y + PRINT_H - 34]].forEach(function (p) {
+          ctx.beginPath(); ctx.arc(p[0], p[1], 7, 0, Math.PI * 2); ctx.fillStyle = c.wine; ctx.fill();
+        });
+        ctx.restore();
       },
       chrome: function (ctx) {
         var c = this.colors;
         ctx.save();
         ctx.textBaseline = 'alphabetic';
-        // 스크립트 cheers 1회
+        // 스크립트 cheers — 크게
+        scriptText(ctx, 'cheers', 600, 1574, 74, c.wine, 'center');
+        // 제목 (버건디 세리프, 자간 넓게)
         ctx.fillStyle = c.wine;
         ctx.textAlign = 'center';
-        setFont(ctx, 400, 54, FONT_SCRIPT, 'italic');
-        ctx.fillText('cheers', 600, 1614);
-        // 제목 (버건디 세리프)
         setFont(ctx, 700, 84, FONT_SERIF);
-        drawTracked(ctx, this.subtitle, 600, 1694, 5, 'center');
+        drawTracked(ctx, this.subtitle, 600, 1650, 5, 'center');
         // 고정 줄
         ctx.fillStyle = c.text;
-        setFont(ctx, 600, 38, FONT_SANS);
-        drawTracked(ctx, this.footer, 600, 1738, 2.4, 'center');
+        setFont(ctx, 700, 36, FONT_SANS);
+        drawTracked(ctx, this.footer, 600, 1696, 2.4, 'center');
+        // 밴드 양끝 큰 라인 일러스트 — 와인잔 · 포도
+        glassGlyph(ctx, 74, 1552, 96, 126, c.wine, LINE);
+        grapeGlyph(ctx, 1026, 1554, 100, c.wine, LINE);
         ctx.restore();
       },
       decos: [
-        function (ctx, W, H) {                             // 1컷 · 빈 와인잔 1개 (우하 12mm)
-          glassGlyph(ctx, 500, H - 32, 26, 26, '#7A1F2B', LINE);
+        function (ctx, W, H) {                             // 1컷 · 큰 와인잔 (우하) + 점 2
+          glassGlyph(ctx, W - 136, H - 158, 108, 140, '#7A1F2B', 8);
+          bulb(ctx, W - 176, H - 40, 5, '#7A1F2B');
+          starShape(ctx, W - 56, H - 178, 15, { color: '#C9A227' });
         },
-        function (ctx) {                                   // 2컷 · 잔 + 리본 (우상)
-          glassGlyph(ctx, 513, 5, 24, 27, '#7A1F2B', LINE);
-          ribbonGlyph(ctx, 524, 50, 22, '#7A1F2B', LINE);
+        function (ctx, W, H) {                             // 2컷 · 와인잔 (좌상) + 큰 리본
+          glassGlyph(ctx, 58, 52, 84, 110, '#7A1F2B', 8);
+          ribbonGlyph(ctx, 250, 104, 104, '#7A1F2B', 8);
+          starShape(ctx, 164, 60, 14, { color: '#C9A227' });
         },
         function (ctx, W, H) {                             // 3컷 · 잔 2개 부딪힘 (좌하)
-          glassGlyph(ctx, 8, H - 29, 21, 22, '#7A1F2B', LINE, -0.2);
-          glassGlyph(ctx, 33, H - 29, 21, 22, '#7A1F2B', LINE, 0.2);
+          glassGlyph(ctx, 18, H - 148, 92, 120, '#7A1F2B', 8, -0.22);
+          glassGlyph(ctx, 104, H - 148, 92, 120, '#7A1F2B', 8, 0.22);
+          sparkle(ctx, 106, H - 170, 14, '#C9A227');
+          starShape(ctx, 220, H - 60, 16, { color: '#C9A227' });
         },
-        function (ctx) {                                   // 4컷 · 포도 송이 1개 (좌상)
-          grapeGlyph(ctx, 8, 4, 30, '#7A1F2B', LINE);
+        function (ctx, W, H) {                             // 4컷 · 큰 포도 송이 (좌상) + 별
+          grapeGlyph(ctx, 14, 10, 116, '#7A1F2B', 8);
+          starShape(ctx, 156, 44, 18, { color: '#C9A227' });
+          sparkle(ctx, 140, 140, 12, '#C9A227');
         },
-        function (ctx, W, H) {                             // 5컷 · 손글씨 grace (하단 밴드)
-          ctx.save();
-          ctx.fillStyle = '#7A1F2B';
-          ctx.textAlign = 'center';
-          setFont(ctx, 400, 30, FONT_SCRIPT, 'italic');
-          ctx.fillText('grace', W / 2, H - 8);
-          ctx.restore();
+        function (ctx, W, H) {                             // 5컷 · 손글씨 grace (하단) + 밑줄
+          scriptText(ctx, 'grace', W / 2, H - 62, 102, '#7A1F2B', 'center');
+          underlineSwoosh(ctx, W / 2 - 132, W / 2 + 132, H - 36, '#C9A227');
+          starShape(ctx, 56, H - 110, 19, { color: '#C9A227' });
+          starShape(ctx, W - 56, H - 110, 19, { color: '#C9A227' });
         },
-        function (ctx) {                                   // 6컷 · 코르크 마개 (상단 밴드)
-          corkGlyph(ctx, 270, 18, 13, '#7A1F2B', LINE);
+        function (ctx, W, H) {                             // 6컷 · 와인병 라인 (우하) + 포도 알
+          bottleGlyph(ctx, W - 112, H - 300, 82, 178, '#7A1F2B', 8);
+          starShape(ctx, W - 62, H - 330, 14, { color: '#C9A227' });
+          bulb(ctx, 92, H - 160, 5, '#7A1F2B');
+          bulb(ctx, 96, H - 220, 5, '#7A1F2B');
         }
       ]
     }
@@ -2669,7 +3189,142 @@ button:focus-visible {
     ctx.restore();
   }
 
-  /* 카드 한 장(1200×1800 좌표) — 바탕 → 사진 → 색감 → 컷별 장식 → 카드 단위 요소 */
+  /* 컷 사진 — 색감 필터를 사진에만 적용한 오프스크린 캔버스를 돌려줍니다 */
+  function renderCutPhoto(cut, W, H, filterId, ox, oy) {
+    var cw = Math.max(1, Math.round(W));
+    var chh = Math.max(1, Math.round(H));
+    var canvas = document.createElement('canvas');
+    canvas.width = cw;
+    canvas.height = chh;
+    var x = canvas.getContext('2d');
+    if (!x) { return null; }
+    x.imageSmoothingEnabled = true;
+    x.imageSmoothingQuality = 'high';
+    drawCover(x, cut, cut.width, cut.height, 0, 0, cw, chh);
+    var filter = getFilterById(filterId || state.filterId);
+    if (filter && filter.p) {
+      try {
+        var data = x.getImageData(0, 0, cw, chh);
+        applyFilterToImageData(data, filter.p, ox || 0, oy || 0);
+        x.putImageData(data, 0, 0);
+      } catch (e) { /* 캔버스를 못 읽어도 필터만 건너뜁니다 */ }
+    }
+    return canvas;
+  }
+
+  /* 컷 한 칸 — 테두리 모양(matte + 선) → 사진(창 모양대로 클립) → 테두리 디테일
+     punch=true 이면 창 안을 투명하게 뚫습니다 (뷰파인더 오버레이용). */
+  function paintCutFrame(ctx, concept, cutIndex, W, H, opts) {
+    opts = opts || {};
+    var st = concept.cut || {};
+    var shape = cutShapeId(cutIndex);
+    // ① 매트(테두리 바탕) — 창 밖을 덮습니다
+    ctx.save();
+    ctx.fillStyle = opts.matte || st.matte || '#FFFFFF';
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+    // ② 사진 (창 모양대로 클립)
+    if (opts.photo) {
+      var photo = renderCutPhoto(opts.photo, W, H, opts.filterId, opts.ox, opts.oy);
+      if (photo) {
+        ctx.save();
+        clipWindow(ctx, shape, W, H);
+        ctx.drawImage(photo, 0, 0, W, H);
+        ctx.restore();
+      }
+    } else if (opts.punch) {
+      ctx.save();
+      clipWindow(ctx, shape, W, H);
+      ctx.clearRect(0, 0, W, H);
+      ctx.restore();
+    }
+    // ③ 테두리 디테일
+    drawShapeBorder(ctx, shape, W, H, st);
+  }
+
+  function drawShapeBorder(ctx, shape, W, H, st) {
+    var line = st.line || '#7A1F2B';
+    var accent = st.accent || GOLD;
+    var g = SHAPE_GEOM[shape] || SHAPE_GEOM.rect;
+    ctx.save();
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    if (shape === 'rect') {
+      // 코너 포인트 (ㄱ자 4쌍)
+      ctx.strokeStyle = line;
+      ctx.lineWidth = LINE;
+      var i = g.inset, L = 64;
+      [[i, i, 1, 1], [W - i, i, -1, 1], [i, H - i, 1, -1], [W - i, H - i, -1, -1]].forEach(function (c) {
+        ctx.beginPath();
+        ctx.moveTo(c[0] + c[2] * L, c[1]);
+        ctx.lineTo(c[0], c[1]);
+        ctx.lineTo(c[0], c[1] + c[3] * L);
+        ctx.stroke();
+      });
+    } else if (shape === 'wave') {
+      ctx.strokeStyle = line;
+      ctx.lineWidth = LINE;
+      wavyRectPath(ctx, g.inset, g.inset, W - g.inset * 2, H - g.inset * 2, g.amp, g.lobesX, g.lobesY);
+      ctx.stroke();
+      // 매트 안쪽 골드 물결 한 줄
+      ctx.strokeStyle = accent;
+      var d = 13;
+      wavyRectPath(ctx, g.inset - d, g.inset - d, W - (g.inset - d) * 2, H - (g.inset - d) * 2, g.amp * 0.8, g.lobesX, g.lobesY);
+      ctx.stroke();
+    } else if (shape === 'arch') {
+      ctx.strokeStyle = line;
+      ctx.lineWidth = LINE;
+      archPath(ctx, g.inset, g.inset, W - g.inset * 2, H - g.inset * 2);
+      ctx.stroke();
+      // 안쪽 골드 아치
+      ctx.strokeStyle = accent;
+      var d2 = 14;
+      archPath(ctx, g.inset + d2, g.inset + d2, W - (g.inset + d2) * 2, H - (g.inset + d2) * 2 - d2);
+      ctx.stroke();
+      // 꼭대기 키스톤 점
+      ctx.fillStyle = accent;
+      ctx.beginPath(); ctx.arc(W / 2, g.inset + d2 + 12, 7, 0, Math.PI * 2); ctx.fill();
+    } else if (shape === 'double') {
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = LINE;
+      roundRectPath(ctx, g.outerInset, g.outerInset, W - g.outerInset * 2, H - g.outerInset * 2, g.radius + 14);
+      ctx.stroke();
+      ctx.strokeStyle = line;
+      roundRectPath(ctx, g.inset, g.inset, W - g.inset * 2, H - g.inset * 2, g.radius);
+      ctx.stroke();
+    } else if (shape === 'stamp') {
+      var x = g.inset, y = g.inset;
+      var w = W - g.inset * 2 - g.stub, h = H - g.inset * 2;
+      ctx.strokeStyle = line;
+      ctx.lineWidth = LINE;
+      ctx.beginPath();
+      ctx.rect(x, y, w, h);
+      stampNotches(ctx, g, W, H, true);
+      ctx.stroke();
+      // 스텁 재단선 (점선) + 골드 별
+      ctx.beginPath();
+      for (var yy = y + 6; yy < y + h - 4; yy += 22) {
+        ctx.moveTo(x + w + 18, yy);
+        ctx.lineTo(x + w + 18, Math.min(y + h, yy + 12));
+      }
+      ctx.stroke();
+      starShape(ctx, x + w + g.stub / 2, y + h / 2, 20, { color: accent });
+    } else if (shape === 'polaroid') {
+      ctx.strokeStyle = line;
+      ctx.lineWidth = LINE;
+      polaroidPath(ctx, g.inset, g.inset, W - g.inset * 2, H - g.inset * 2 - g.bottom, g.radius, g.amp, g.lobes);
+      ctx.stroke();
+      // 아래 여백의 골드 헤어라인
+      ctx.strokeStyle = accent;
+      ctx.beginPath();
+      ctx.moveTo(W * 0.22, H - g.bottom * 0.52);
+      ctx.lineTo(W * 0.78, H - g.bottom * 0.52);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  /* 카드 한 장(1200×1800 좌표) — 바탕 → 컷별 테두리+사진 → 컷별 장식 → 카드 단위 요소 */
   function paintConceptCard(ctx, concept, opts) {
     opts = opts || {};
     var slots = conceptSlots(concept);
@@ -2678,16 +3333,32 @@ button:focus-visible {
     concept.bg(ctx);
     for (var i = 0; i < slots.length; i++) {
       var cut = opts.cutFor ? opts.cutFor(i) : null;
-      if (!cut) { continue; }
-      drawCover(ctx, cut, cut.width, cut.height, slots[i].x, slots[i].y, slots[i].w, slots[i].h);
+      var idx = opts.shapeFor ? opts.shapeFor(i) : (opts.decoFor ? opts.decoFor(i) : i);
+      var k = slots[i].w / CUT_W;
+      var W = slots[i].w / k;
+      var H = slots[i].h / k;
+      ctx.save();
+      ctx.translate(slots[i].x, slots[i].y);
+      ctx.scale(k, k);
+      paintCutFrame(ctx, concept, idx, W, H, {
+        photo: cut, filterId: opts.filterId, ox: slots[i].x, oy: slots[i].y
+      });
+      ctx.restore();
     }
-    if (opts.filterId) { applyFilterToSlots(ctx, opts.filterId, slots); }
     for (var j = 0; j < slots.length; j++) {
-      var idx = opts.decoFor ? opts.decoFor(j) : null;
-      if (idx === null || idx === undefined) { continue; }
-      drawCutDeco(ctx, concept, idx, slots[j]);
+      var dj = opts.decoFor ? opts.decoFor(j) : null;
+      if (dj === null || dj === undefined) { continue; }
+      drawCutDeco(ctx, concept, dj, slots[j]);
     }
-    if (opts.chrome !== false) { concept.chrome(ctx); }
+    // 4mm 인쇄 여백은 안티에일리어싱이 남지 않게 마지막에 순백으로 다시 칠합니다 (C3070)
+    if (opts.chrome !== false) {
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, CARD_W, SAFE);
+      ctx.fillRect(0, CARD_H - SAFE, CARD_W, SAFE);
+      ctx.fillRect(0, 0, SAFE, CARD_H);
+      ctx.fillRect(CARD_W - SAFE, 0, SAFE, CARD_H);
+      concept.chrome(ctx);
+    }
   }
 
   // 기본 4종 기억 (검증용 확장 테스트에서 되돌릴 때 사용)
@@ -4385,8 +5056,9 @@ button:focus-visible {
 
   // 화면 안에서 3:4 뷰파인더가 차지할 수 있는 실제 픽셀 크기를 계산해 지정합니다.
   // CSS의 flex/aspect-ratio 계산에 맡기면 iOS 사파리에서 높이가 0px로 붕괴할 수 있습니다.
-  /* v1.6.0 — 지금 찍는 컷 번호의 장식을 뷰파인더 위에 그립니다.
-     컷 촬영화면은 3:4, 결과 컷은 541×723 이므로 폭 기준으로 같은 배율을 씁니다. */
+  /* v1.6.1 — 지금 찍는 컷의 테두리 모양 + 장식을 뷰파인더 위에 그립니다.
+     컷 촬영화면은 3:4, 결과 컷은 541×723 이므로 폭 기준으로 같은 배율을 씁니다.
+     창 안은 뚫어서(punch) 실제 카메라 화면이 그대로 보이고, 테두리·장식만 덮입니다. */
   function drawCaptureDeco(index) {
     if (!decoOverlay || !cameraStage) { return; }
     var rect = cameraStage.getBoundingClientRect();
@@ -4403,9 +5075,18 @@ button:focus-visible {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, w, h);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    drawCutDeco(ctx, conceptById(state.conceptId), index, { x: 0, y: 0, w: rect.width, h: rect.height });
+    var concept = conceptById(state.conceptId);
+    var k = rect.width / CUT_W;
+    var W = rect.width / k;
+    var H = rect.height / k;
+    ctx.save();
+    ctx.scale(k, k);
+    paintCutFrame(ctx, concept, index, W, H, { punch: true });
+    drawCutDeco(ctx, concept, index, { x: 0, y: 0, w: W, h: H });
+    ctx.restore();
     decoOverlayIndex = index;
     decoOverlay.dataset.cut = String(index + 1);
+    decoOverlay.dataset.shape = cutShapeId(index);
   }
 
   function layoutCameraStage() {
@@ -4845,8 +5526,8 @@ button:focus-visible {
     cutGrid.style.gap = gap + 'px';
   }
 
-  /* STEP 3 썸네일 — 그 컷의 원래 번호(1~6) 장식을 함께 그립니다.
-     STEP 4~6 합성 결과와 같은 모양이라, 4컷을 고를 때 장식이 어떻게 들어가는지 바로 보입니다. */
+  /* STEP 3 썸네일 — 그 컷의 테두리 모양 + 원래 번호(1~6) 장식을 함께 그립니다.
+     STEP 4~6 합성 결과와 같은 함수를 쓰므로, 모양·장식이 그대로 보입니다. */
   function getCutDecoPreviewUrl(cut, cutIndex) {
     if (cut.__decoUrl && cut.__decoUrlKey === state.conceptId) { return cut.__decoUrl; }
     var concept = conceptById(state.conceptId);
@@ -4861,8 +5542,14 @@ button:focus-visible {
     ctx.imageSmoothingQuality = 'high';
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(0, 0, W, H);
-    drawCover(ctx, cut, cut.width, cut.height, 0, 0, W, H);
-    drawCutDeco(ctx, concept, cutIndex, { x: 0, y: 0, w: W, h: H });
+    var k = W / CUT_W;
+    var CW = W / k;
+    var CH = H / k;
+    ctx.save();
+    ctx.scale(k, k);
+    paintCutFrame(ctx, concept, cutIndex, CW, CH, { photo: cut, filterId: state.filterId });
+    drawCutDeco(ctx, concept, cutIndex, { x: 0, y: 0, w: CW, h: CH });
+    ctx.restore();
     var url = '';
     try { url = canvas.toDataURL('image/jpeg', 0.9); } catch (e) { url = getCutPreviewUrl(cut); }
     cut.__decoUrl = url;
@@ -5224,29 +5911,10 @@ button:focus-visible {
     }
   }
 
-  // 사진창 4칸에만 필터 적용 — 프레임·흰 바탕·글씨는 건드리지 않음
-  function applyFilterToSlots(ctx, filterId, slots) {
-    var filter = getFilterById(filterId || state.filterId);
-    if (!filter || !filter.p) { return true; }
-    for (var i = 0; i < slots.length; i++) {
-      var slot = slots[i];
-      var x = Math.round(slot.x), y = Math.round(slot.y);
-      var w = Math.round(slot.w), h = Math.round(slot.h);
-      var data;
-      try {
-        data = ctx.getImageData(x, y, w, h);
-      } catch (e) {
-        return false;
-      }
-      applyFilterToImageData(data, filter.p, x, y);
-      try {
-        ctx.putImageData(data, x, y);
-      } catch (e2) {
-        return false;
-      }
-    }
-    return true;
-  }
+  // v1.6.1 — 색감은 "사진 오프스크린"에만 적용합니다 (renderCutPhoto).
+  //   컷 창이 사각형이 아니게 되면서 합성 캔버스의 슬롯 사각형을 직접 픽셀 연산하면
+  //   흰 매트·바탕까지 물들므로, 사진만 담은 캔버스를 먼저 만들어 필터를 걸고
+  //   그 캔버스를 창 모양대로 클립해 그립니다.
 
   // 인쇄 보정 훅 — CFG.PRINT_ADJUSTMENT가 모두 0이면 아무것도 하지 않음
   function applyPrintAdjustment(ctx, w, h, adj) {
@@ -6382,18 +7050,21 @@ button:focus-visible {
     /* 컷 장식만 투명 배경에 그린 PNG — 컷 간 픽셀 차이 측정용 */
     deco: function (id, cutIndex) {
       var concept = conceptById(id || state.conceptId);
+      var sl0 = conceptSlots(concept)[0];
       var canvas = document.createElement('canvas');
       canvas.width = CUT_W;
-      canvas.height = CUT_H;
+      canvas.height = Math.round(CUT_W * sl0.h / sl0.w);
       var ctx = canvas.getContext('2d');
       if (!ctx) { return ''; }
-      drawCutDeco(ctx, concept, cutIndex, { x: 0, y: 0, w: CUT_W, h: CUT_H });
+      drawCutDeco(ctx, concept, cutIndex, { x: 0, y: 0, w: canvas.width, h: canvas.height });
       return canvas.toDataURL('image/png');
     },
-    /* 장식 픽셀이 컷 외곽 3mm(36px) 밴드 안에만 있는지 실측 */
+    /* 장식 픽셀이 중앙 얼굴 영역(중앙 55%×55%)을 비켜나는지 + 컷 사각형을 넘지 않는지 실측 */
     decoStats: function (id, cutIndex) {
       var concept = conceptById(id || state.conceptId);
-      var W = CUT_W, H = CUT_H;
+      var sl0 = conceptSlots(concept)[0];
+      var W = CUT_W, H = Math.round(CUT_W * sl0.h / sl0.w);
+      var fb = faceBox(W, H);
       var canvas = document.createElement('canvas');
       canvas.width = W;
       canvas.height = H;
@@ -6401,15 +7072,15 @@ button:focus-visible {
       if (!ctx) { return null; }
       drawCutDeco(ctx, concept, cutIndex, { x: 0, y: 0, w: W, h: H });
       var data = ctx.getImageData(0, 0, W, H).data;
-      var pixels = 0, outside = 0, maxInset = 0;
+      var pixels = 0, centerHits = 0, edgeMin = W;
       var x0 = W, y0 = H, x1 = -1, y1 = -1;
       for (var y = 0; y < H; y++) {
         for (var x = 0; x < W; x++) {
           if (data[(y * W + x) * 4 + 3] > 8) {
             pixels++;
+            if (x >= fb.x0 && x <= fb.x1 && y >= fb.y0 && y <= fb.y1) { centerHits++; }
             var inset = Math.min(x, W - 1 - x, y, H - 1 - y);
-            if (inset > maxInset) { maxInset = inset; }
-            if (inset > BAND) { outside++; }
+            if (inset < edgeMin) { edgeMin = inset; }
             if (x < x0) { x0 = x; }
             if (x > x1) { x1 = x; }
             if (y < y0) { y0 = y; }
@@ -6417,76 +7088,107 @@ button:focus-visible {
           }
         }
       }
-      // 캔버스 밖으로 나간 픽셀(컷 사각형을 벗어난 장식)도 위반으로 셉니다.
-      // 장식은 슬롯 원점 기준으로 그리므로, 그려진 캔버스 밖은 잘려 보이지 않지만
-      // 합성할 때는 컷 바깥(4mm 여백·띠)에 찍히므로 여기서 함께 검사합니다.
-      var outward = 0;
-      var probe = (function () {
-        var c2 = document.createElement('canvas');
-        c2.width = W + 200;
-        c2.height = H + 200;
-        var x2 = c2.getContext('2d');
-        drawCutDeco(x2, concept, cutIndex, { x: 100, y: 100, w: W, h: H });
-        var d2 = x2.getImageData(0, 0, c2.width, c2.height).data;
-        var n = 0;
-        for (var yy = 0; yy < c2.height; yy++) {
-          for (var xx = 0; xx < c2.width; xx++) {
-            if (d2[(yy * c2.width + xx) * 4 + 3] > 8) {
-              var dx = (xx < 100) ? (100 - xx) : (xx > 100 + W ? xx - (100 + W) : 0);
-              var dy = (yy < 100) ? (100 - yy) : (yy > 100 + H ? yy - (100 + H) : 0);
-              if (dx || dy) { n++; if (dx > outward) { outward = dx; } if (dy > outward) { outward = dy; } }
-            }
+      // 컷 사각형 밖으로 나간 픽셀(합성 시 옆 칸·여백을 침범)도 위반으로 셉니다.
+      var spill = 0, outward = 0;
+      var probe = document.createElement('canvas');
+      probe.width = W + 200;
+      probe.height = H + 200;
+      var x2 = probe.getContext('2d');
+      drawCutDeco(x2, concept, cutIndex, { x: 100, y: 100, w: W, h: H });
+      var d2 = x2.getImageData(0, 0, probe.width, probe.height).data;
+      for (var yy = 0; yy < probe.height; yy++) {
+        for (var xx = 0; xx < probe.width; xx++) {
+          if (d2[(yy * probe.width + xx) * 4 + 3] > 8) {
+            var dx = (xx < 100) ? (100 - xx) : (xx > 100 + W ? xx - (100 + W) : 0);
+            var dy = (yy < 100) ? (100 - yy) : (yy > 100 + H ? yy - (100 + H) : 0);
+            if (dx || dy) { spill++; if (dx > outward) { outward = dx; } if (dy > outward) { outward = dy; } }
           }
         }
-        return n;
-      })();
-      outside += probe;
+      }
       return {
-        concept: concept.id, cut: cutIndex, width: W, height: H, band: BAND,
-        pixels: pixels, outside: outside, maxInset: maxInset, spill: probe, outward: outward,
+        concept: concept.id, cut: cutIndex, width: W, height: H,
+        pixels: pixels, centerHits: centerHits, outside: spill, outward: outward,
+        edgeMin: edgeMin, shape: cutShapeId(cutIndex), shapeName: CUT_SHAPE_NAMES[cutIndex % 6],
+        faceBox: [Math.round(fb.x0), Math.round(fb.y0), Math.round(fb.x1), Math.round(fb.y1)],
         bbox: x1 < 0 ? null : [x0, y0, x1, y1]
       };
     },
-    /* 6컷 중 4컷 조합(order)의 합성에서 "장식 픽셀"이 각 컷의 3mm 밴드를 벗어나는지 실측.
-       같은 조합을 장식 없이 한 번 더 그려 픽셀 차이를 장식으로 간주합니다. */
+    /* 6컷 중 4컷 조합(order)의 합성에서 "장식 픽셀"이 중앙 얼굴 영역(55%×55%)을
+       비켜나는지 실측. 같은 조합을 장식 없이 그린 뒤 복사해 장식만 더하고 차이를 셉니다. */
     decoOverflow: function (id, order, filterId) {
       var concept = conceptById(id || state.conceptId);
       var slots = conceptSlots(concept);
-      function render(withDeco) {
-        var c = document.createElement('canvas');
-        c.width = CARD_W; c.height = CARD_H;
-        var x = c.getContext('2d');
-        paintConceptCard(x, concept, {
-          cutFor: function (i) { return state.cuts[order[i]]; },
-          filterId: filterId || state.filterId,
-          decoFor: withDeco ? function (i) { return order[i]; } : null,
-          chrome: false
-        });
-        return x.getImageData(0, 0, CARD_W, CARD_H).data;
+      var base = document.createElement('canvas');
+      base.width = CARD_W; base.height = CARD_H;
+      var bx = base.getContext('2d');
+      paintConceptCard(bx, concept, {
+        cutFor: function (i) { return state.cuts[order[i]]; },
+        shapeFor: function (i) { return order[i]; },
+        filterId: filterId || state.filterId,
+        decoFor: null,
+        chrome: false
+      });
+      var over = document.createElement('canvas');
+      over.width = CARD_W; over.height = CARD_H;
+      var ox2 = over.getContext('2d');
+      ox2.drawImage(base, 0, 0);
+      for (var j = 0; j < slots.length; j++) {
+        drawCutDeco(ox2, concept, order[j], slots[j]);
       }
-      var a = render(false);
-      var b = render(true);
-      var diff = 0, outside = 0, maxInset = 0, worst = null;
+      var a = bx.getImageData(0, 0, CARD_W, CARD_H).data;
+      var b = ox2.getImageData(0, 0, CARD_W, CARD_H).data;
+      var boxes = slots.map(function (sl) {
+        var fw = sl.w * FACE_W, fh = sl.h * FACE_H;
+        return { x0: sl.x + (sl.w - fw) / 2, y0: sl.y + (sl.h - fh) / 2, x1: sl.x + (sl.w + fw) / 2, y1: sl.y + (sl.h + fh) / 2 };
+      });
+      var diff = 0, centerHits = 0, outside = 0, worst = null;
       for (var y = 0; y < CARD_H; y++) {
         for (var x = 0; x < CARD_W; x++) {
           var i = (y * CARD_W + x) * 4;
           var d = Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]);
           if (d <= 6) { continue; }
           diff++;
-          var inset = -1, slotIndex = -1;
+          var slotIndex = -1, inFace = false;
           for (var s = 0; s < slots.length; s++) {
             var sl = slots[s];
             if (x >= sl.x && x < sl.x + sl.w && y >= sl.y && y < sl.y + sl.h) {
-              inset = Math.min(x - sl.x, sl.x + sl.w - 1 - x, y - sl.y, sl.y + sl.h - 1 - y);
               slotIndex = s;
+              var bb = boxes[s];
+              inFace = (x >= bb.x0 && x <= bb.x1 && y >= bb.y0 && y <= bb.y1);
               break;
             }
           }
-          if (inset > maxInset) { maxInset = inset; worst = [x, y, slotIndex]; }
-          if (inset > BAND) { outside++; }
+          if (slotIndex < 0) { outside++; continue; }
+          if (inFace) { centerHits++; if (!worst) { worst = [x, y, slotIndex]; } }
         }
       }
-      return { concept: concept.id, order: order.slice(), diffPixels: diff, outside: outside, maxInset: maxInset, worst: worst, band: BAND };
+      return { concept: concept.id, order: order.slice(), diffPixels: diff, centerHits: centerHits, outside: outside, worst: worst, faceW: FACE_W, faceH: FACE_H };
+    },
+    /* 컷 창 모양 마스크 (흰색=사진이 보이는 창) — 1~6컷 모양 차이 검증용 */
+    cutMask: function (id, cutIndex) {
+      var concept = conceptById(id || state.conceptId);
+      var sl0 = conceptSlots(concept)[0];
+      var W = CUT_W, H = Math.round(CUT_W * sl0.h / sl0.w);
+      var c = document.createElement('canvas');
+      c.width = W; c.height = H;
+      var x = c.getContext('2d');
+      if (!x) { return ''; }
+      x.fillStyle = '#000000';
+      x.fillRect(0, 0, W, H);
+      x.save();
+      clipWindow(x, cutShapeId(cutIndex), W, H);
+      x.fillStyle = '#FFFFFF';
+      x.fillRect(0, 0, W, H);
+      x.restore();
+      return c.toDataURL('image/png');
+    },
+    /* 1~6컷 테두리 모양 이름 */
+    shapes: function () {
+      var out = [];
+      for (var i = 0; i < CUT_SHAPES.length; i++) {
+        out.push({ cut: i + 1, id: CUT_SHAPES[i], name: CUT_SHAPE_NAMES[i] });
+      }
+      return out;
     },
     /* 컷별 장식 유무만 다른 두 합성 PNG — 4컷 조합 확인용 */
     composeOrder: function (id, order, withDeco) {
@@ -6497,6 +7199,7 @@ button:focus-visible {
       var ctx = canvas.getContext('2d');
       paintConceptCard(ctx, concept, {
         cutFor: function (i) { return state.cuts[order[i]]; },
+        shapeFor: function (i) { return order[i]; },
         filterId: state.filterId,
         decoFor: withDeco ? function (i) { return order[i]; } : null
       });
@@ -6517,14 +7220,25 @@ button:focus-visible {
     },
     /* STEP 2 뷰파인더 오버레이 상태 */
     overlay: function () {
+      var opaque = 0, windowPx = 0;
+      if (decoOverlay) {
+        try {
+          var octx = decoOverlay.getContext('2d');
+          var od = octx.getImageData(0, 0, decoOverlay.width, decoOverlay.height).data;
+          for (var i = 3; i < od.length; i += 4) { if (od[i] > 200) { opaque++; } else { windowPx++; } }
+        } catch (e) { opaque = -1; }
+      }
       return {
         present: !!decoOverlay,
         index: decoOverlayIndex,
+        shape: decoOverlay ? decoOverlay.dataset.shape : null,
         width: decoOverlay ? decoOverlay.width : 0,
         height: decoOverlay ? decoOverlay.height : 0,
         cssWidth: decoOverlay ? Math.round(decoOverlay.getBoundingClientRect().width) : 0,
         cssHeight: decoOverlay ? Math.round(decoOverlay.getBoundingClientRect().height) : 0,
-        stage: cameraStage ? [Math.round(cameraStage.getBoundingClientRect().width), Math.round(cameraStage.getBoundingClientRect().height)] : null
+        stage: cameraStage ? [Math.round(cameraStage.getBoundingClientRect().width), Math.round(cameraStage.getBoundingClientRect().height)] : null,
+        opaquePixels: opaque,
+        windowPixels: windowPx
       };
     },
     /* 선택 화면 썸네일이 컷별 장식을 실제로 담고 있는지 */
