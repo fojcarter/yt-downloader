@@ -145,6 +145,7 @@
   var ctx = canvas.getContext('2d');
 
   var stream = null, shots = [], shooting = false, lastBlob = null;
+  var retakesLeft = 1;   // 한 명당 다시 찍기 허용 횟수
 
   function show(id){
     ['scr-start','scr-shoot','scr-done'].forEach(function(s){
@@ -287,6 +288,7 @@
       shooting = false;
       el('hint').textContent = '잘 나왔나요?';
       compose();
+      el('btnRetake').style.display = retakesLeft > 0 ? '' : 'none';
       show('scr-done');
     }).catch(function(err){
       shooting = false;
@@ -327,6 +329,7 @@
 
   /* ---------- 이벤트 ---------- */
   el('btnStart').addEventListener('click', function(){
+    retakesLeft = 1;
     el('busy').style.display = 'flex';
     openCamera().then(function(){
       el('busy').style.display = 'none';
@@ -341,7 +344,7 @@
 
   el('stage').addEventListener('click', function(ev){
     if (ev.target.id === 'btnCancel') return;
-    if (el('hint').textContent.indexOf('준비') === 0) runSequence();
+    if (el('hint').textContent.indexOf('준비') === 0){ retakesLeft = 1; runSequence(); }
   });
 
   el('btnCancel').addEventListener('click', function(ev){
@@ -352,6 +355,8 @@
   });
 
   el('btnRetake').addEventListener('click', function(){
+    if (retakesLeft <= 0) return;
+    retakesLeft--;
     shots = [];
     show('scr-shoot');
     el('hint').textContent = '준비되면 화면을 눌러 주세요';
