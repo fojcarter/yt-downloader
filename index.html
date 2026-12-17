@@ -128,7 +128,10 @@
 (function(){
   "use strict";
 
-  var W = 1200, H = 1800, M = 48, GAP = 22, HEAD = 84, FOOT = 78;
+  // PHOTOBOOTH-FRAME-BENCH-v1 §5-2 A안 (4x6 300dpi, 세이프 4mm)
+  var W = 1200, H = 1800, M = 46, GAP = 24;
+  var CUT_W = 542, CUT_H = 723;            // 컷 1장 (3:4)
+  var BLOCK_TOP = 46, BAND_H = 238;        // 사진 블록 시작 / 하단 띠
   var COLS = 2, ROWS = 2, CELLS = 4;      // 결과 칸 수
   var TAKE = 6;                            // 찍는 장 수
   var PICK_SECONDS = 15;                   // 선택 제한 시간
@@ -148,13 +151,7 @@
   }
   function wait(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
 
-  function cellSize(){
-    var gridW = W - M*2, gridH = H - M*2 - HEAD - FOOT;
-    return {
-      w: Math.floor((gridW - GAP) / COLS),
-      h: Math.floor((gridH - GAP) / ROWS)
-    };
-  }
+  function cellSize(){ return { w: CUT_W, h: CUT_H }; }
 
   function openCamera(){
     if (stream) return Promise.resolve(stream);
@@ -322,27 +319,50 @@
 
   /* ---------- 합성 ---------- */
   function compose(){
-    var gridW = W - M*2, gridH = H - M*2 - HEAD - FOOT;
-    var cw = Math.floor((gridW - GAP)/COLS), ch = Math.floor((gridH - GAP)/ROWS);
+    // 바탕 흰색 (D8: 잉크 면적 15% 이내)
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,W,H);
 
-    ctx.fillStyle = '#fffaf0'; ctx.fillRect(0,0,W,H);
-
-    ctx.fillStyle = '#0f3d2e'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.font = '700 46px -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
-    ctx.fillText('MERRY CHRISTMAS', W/2, M + HEAD/2 - 4);
-
+    // 사진 2x2 (A안)
     for (var i = 0; i < CELLS; i++){
       var src = shots[picked[i]];
       var col = i % COLS, row = Math.floor(i / COLS);
-      var x = M + col*(cw+GAP), y = M + HEAD + row*(ch+GAP);
-      if (src) ctx.drawImage(src, x, y, cw, ch);
-      else { ctx.fillStyle = '#222'; ctx.fillRect(x,y,cw,ch); }
+      var x = M + col*(CUT_W+GAP), y = BLOCK_TOP + row*(CUT_H+GAP);
+      if (src) ctx.drawImage(src, x, y, CUT_W, CUT_H);
+      else { ctx.fillStyle = '#ebebe6'; ctx.fillRect(x,y,CUT_W,CUT_H); }
     }
 
-    var d = new Date(), pad = function(n){ return (n<10?'0':'')+n; };
+    var bandTop = BLOCK_TOP + CUT_H*2 + GAP + 14;   // 하단 띠
+    var cx = W/2;
+
+    // 모서리 장식: 별 3개 (좌/우 끝), 골드 1색
+    ctx.fillStyle = '#C9A227';
+    star(cx - 500, bandTop + 46, 15);
+    star(cx + 500, bandTop + 46, 15);
+    star(cx - 462, bandTop + 96, 9);
+    star(cx + 462, bandTop + 96, 9);
+
+    // 행사명 (14~18pt 상당) — 검정 잉크
+    ctx.fillStyle = '#1A1A1A';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '700 62px -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+    ctx.fillText('좋은나무교회 성탄 행사', cx, bandTop + 44);
+
+    // 날짜 (9~10pt 상당)
     ctx.fillStyle = '#4a5f55';
-    ctx.font = '500 34px -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
-    ctx.fillText('2026.'+pad(d.getMonth()+1)+'.'+pad(d.getDate()), W/2, H - M - FOOT/2 + 2);
+    ctx.font = '500 40px -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+    var d = new Date(), pad = function(n){ return (n<10?'0':'')+n; };
+    ctx.fillText('2026.'+pad(d.getMonth()+1)+'.'+pad(d.getDate()), cx, bandTop + 106);
+  }
+
+  function star(x, y, r){
+    ctx.beginPath();
+    for (var k = 0; k < 10; k++){
+      var ang = -Math.PI/2 + k*Math.PI/5;
+      var rad = (k % 2 === 0) ? r : r*0.42;
+      var px = x + Math.cos(ang)*rad, py = y + Math.sin(ang)*rad;
+      if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath(); ctx.fill();
   }
 
   /* ---------- 저장·인쇄 ---------- */
