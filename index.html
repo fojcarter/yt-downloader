@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 좋은나무교회 2026-12-24 성탄 행사 포토부스 v1.5.0 — 자체 완결형 단일 HTML (외부 스크립트/API/폰트 없음)
+<!-- 좋은나무교회 2026-12-24 성탄 행사 포토부스 v1.5.1 — 자체 완결형 단일 HTML (외부 스크립트/API/폰트 없음)
      필요 파일: photobooth-index.html + ./assets/frame-white.png · frame-green.png · frame-burgundy.png · bgm.mp3 -->
 <html lang="ko">
 <head>
@@ -14,9 +14,11 @@
   <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAxMDAgMTAwJz48cmVjdCB3aWR0aD0nMTAwJyBoZWlnaHQ9JzEwMCcgcng9JzIyJyBmaWxsPScjRkZGOEVBJy8+PHBvbHlnb24gZmlsbD0nI0M5QTIyNycgcG9pbnRzPSc1MCwxMiA2MS44LDQ0LjIgOTYsNDQuMiA2OC40LDY0LjYgNzkuNCw5OCA1MCw3Ny44IDIwLjYsOTggMzEuNiw2NC42IDQsNDQuMiAzOC4yLDQ0LjInLz48L3N2Zz4=">
   <style>
 /* ==========================================================================
-   좋은나무교회 2026 성탄 포토부스 — v1.5.0 화면 스타일
+   좋은나무교회 2026 성탄 포토부스 — v1.5.1 화면 스타일
    아이패드 사파리(세로·가로) 우선. 외부 리소스 없음.
    v1.5.0: 한 화면 = 한 기능. 시작 → 프레임 → 촬영 → 4컷 선택 → 색감 → 스티커(80종) → 완성
+   v1.5.1: 상단 고정 소리 버튼과 제목·STEP 배지 겹침 제거(--top-guard) · 프레임 3종 색 구분
+           (그린 #1F5A3C / 버건디 #6E1E2B 실색 프레임 PNG 재생성) · 라벨 옆 색 스워치
            · <video>에 CSS filter를 절대 걸지 않음 (iOS WebKit 렌더 버그 회피)
            · 카메라 스테이지는 JS가 실제 px 크기를 지정 (flex/aspect-ratio 높이 붕괴 회피)
    ========================================================================== */
@@ -41,6 +43,10 @@
   --berry: #7A1F2B;
   --shadow: 0 12px 32px rgba(31, 90, 60, 0.12);
   --font: "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, -apple-system, sans-serif;
+  /* v1.5.1 — 우측 상단 고정 '소리' 버튼이 제목·STEP 배지를 가리지 않도록 비워 두는 높이
+     (버튼 위 여백 8 + 버튼 높이 38 + 본문과의 간격 8 = 46 → 안전영역 위에 54px)
+     아이폰 세로 390px·가로 844×390·아이패드 어디서나 이 값이 최소 상단 여백이 됩니다. */
+  --top-guard: calc(max(8px, env(safe-area-inset-top, 0px)) + 46px);
 }
 
 * {
@@ -197,7 +203,8 @@ button:focus-visible {
 /* 공통 머리말 / 본문 / 꼬리말 — 본문만 늘어나고 화면 전체는 스크롤 0 */
 .step-head {
   flex: 0 0 auto;
-  padding: max(10px, env(safe-area-inset-top)) clamp(16px, 3vw, 28px) 6px;
+  /* v1.5.1 — 상단 고정 소리 버튼 아래에서 시작 (겹침 0px) */
+  padding: calc(var(--top-guard) + 6px) clamp(16px, 3vw, 28px) 6px;
   text-align: center;
 }
 
@@ -278,7 +285,7 @@ button:focus-visible {
 #screen-start {
   align-items: center;
   justify-content: center;
-  padding: max(16px, env(safe-area-inset-top)) clamp(16px, 4vw, 48px) max(16px, env(safe-area-inset-bottom));
+  padding: var(--top-guard) clamp(16px, 4vw, 48px) max(16px, env(safe-area-inset-bottom));
   overflow-y: auto;
   background: var(--cream);
   isolation: isolate;
@@ -471,6 +478,17 @@ button:focus-visible {
   color: var(--green);
 }
 
+/* v1.5.1 — 라벨 옆 색상 스워치 (화이트/그린/버건디를 글자 없이도 구분) */
+.frame-swatch {
+  flex: 0 0 auto;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 1.5px solid rgba(26, 26, 26, 0.28);
+  box-shadow: inset 0 -2px 3px rgba(0, 0, 0, 0.12);
+}
+
 .frame-card .check {
   display: inline-flex;
   align-items: center;
@@ -506,6 +524,9 @@ button:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  /* v1.5.1 — 촬영 화면은 제목이 없고 오른쪽에 .capture-head-spacer(104px)가 소리 버튼 자리를
+     비워 두므로, 상단 여백을 늘리지 않고 v1.5.0 의 카메라 스테이지 크기를 그대로 유지합니다.
+     (아이폰 가로 844×390 에서 스테이지가 헤더·푸터를 밀고 올라오는 것을 막음) */
   padding: max(8px, env(safe-area-inset-top)) 12px 4px;
 }
 
@@ -782,7 +803,8 @@ button:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: max(10px, env(safe-area-inset-top)) clamp(16px, 3vw, 28px) 6px;
+  /* v1.5.1 — 소리 버튼 아래 줄에서 시작 */
+  padding: calc(var(--top-guard) + 4px) clamp(16px, 3vw, 28px) 6px;
 }
 
 .select-head h2 {
@@ -989,6 +1011,17 @@ button:focus-visible {
     max-height: 100%;
     min-height: 0;
     padding-right: 2px;
+  }
+}
+
+/* v1.5.1 — 아이폰 가로(높이 ≤560px)처럼 짧은 화면에서는 도구 패널 내용이
+   위아래로 넘쳐 STEP 제목과 겹치지 않도록, 가운데 정렬 대신 위에서부터 쌓고 스크롤 */
+@media (min-aspect-ratio: 1/1) and (max-height: 560px) {
+  .work-side {
+    justify-content: flex-start;
+    overflow-y: auto;
+    gap: 4px;
+    padding-top: 2px;
   }
 }
 
@@ -1321,7 +1354,8 @@ button:focus-visible {
   align-items: center;
   justify-content: center;
   gap: clamp(12px, 2.4vw, 28px);
-  padding: 4px clamp(14px, 3vw, 26px);
+  /* v1.5.1 — 아이폰 홈 인디케이터에 마지막 안내 문구가 붙지 않게 안전 여백 */
+  padding: 4px clamp(14px, 3vw, 26px) max(10px, env(safe-area-inset-bottom));
   flex-wrap: nowrap;
 }
 
@@ -1329,6 +1363,16 @@ button:focus-visible {
   .finish-wrap {
     flex-direction: column;
     gap: 8px;
+  }
+
+  /* v1.5.1 — 세로에서는 액션 영역을 내용 높이만큼 잡고 미리보기 이미지가 줄어들게 해서,
+     아이폰 홈 인디케이터·안전영역 때문에 마지막 안내 문구가 화면 밖으로 밀리지 않게 함 */
+  .finish-actions {
+    flex: 0 0 auto;
+  }
+
+  .finish-img-box {
+    min-height: 90px;
   }
 }
 
@@ -1537,7 +1581,7 @@ button:focus-visible {
         <p id="upload-status" class="hint" hidden></p>
       </div>
     </div>
-    <p class="start-foot">v1.5.0 · 사진은 이 기기 안에서만 처리되고 밖으로 전송되지 않아요.</p>
+    <p class="start-foot">v1.5.1 · 사진은 이 기기 안에서만 처리되고 밖으로 전송되지 않아요.</p>
     <input id="upload-input" type="file" accept="image/*" multiple hidden>
   </section>
 
@@ -1744,7 +1788,7 @@ button:focus-visible {
 
 
 /*
- * 좋은나무교회 2026 성탄 포토부스 — v1.5.0 동작 (photobooth-index.html 단일 파일)
+ * 좋은나무교회 2026 성탄 포토부스 — v1.5.1 동작 (photobooth-index.html 단일 파일)
  * ---------------------------------------------------------------------------
  * 한 화면 = 한 기능. 전체 흐름:
  *   시작 → STEP 1 프레임 선택 → STEP 2 6컷 촬영(컷마다 3초 카운트다운 + 컷 사이 5초 대기)
@@ -1772,6 +1816,18 @@ button:focus-visible {
  *   3) 교회 프린터(FUJIFILM ApeosPort C3070)는 AirPrint 미지원 → 공유 버튼을
  *      ‘저장 / 프린터 앱으로 보내기’ 로 바꾸고 Print Utility 앱 안내를 함께 표시
  *
+ * v1.5.1 수정 (실기기 아이폰 스크린샷 피드백)
+ *   1) 우측 상단 고정 ‘소리 끄기’ 버튼이 STEP 제목의 마지막 글자를 가리던 문제
+ *      · --top-guard = max(8px, safe-area-inset-top) + 46px 를 :root 에 두고
+ *        .step-head / .capture-head / .select-head / #screen-start 가 모두 이 값을
+ *        최소 상단 여백으로 예약 (390×844 세로·844×390 가로·아이패드 모두 0px 겹침)
+ *   2) 화이트·그린·버건디 미리보기가 모두 흰색으로 보이던 문제
+ *      · 원인: frame-green.png / frame-burgundy.png 가 전체 99.7% 흰색이고
+ *        색은 하단 띠 글자(0.3%)에만 있어 썸네일에서 구분 불가
+ *      · assets/frame-green.png(#1F5A3C) · frame-burgundy.png(#6E1E2B) 재생성:
+ *        바깥 4mm 흰 여백 유지 + 내부 프레임 영역 실색 채움 + 골드 마운트·골드 라인
+ *      · 프레임 카드 라벨 옆에 실제 색 스워치 표시
+ *
  * 서버 없음 · 외부 스크립트/API/폰트 없음. 사진은 브라우저 메모리 안에서만 처리되며 어디에도 전송하지 않습니다.
  * 새로고침하면 사진 상태는 모두 사라지고 시작 화면부터 다시 시작합니다.
  *
@@ -1784,7 +1840,7 @@ button:focus-visible {
   // 동작 설정
   // -------------------------------------------------------------------------
   var CFG = {
-    APP_VERSION: '1.5.0',
+    APP_VERSION: '1.5.1',
 
     TOTAL_CUTS: 6,             // 총 촬영 컷 수
     SELECT_CUTS: 4,            // 결과에 들어갈 컷 수 (2×2)
@@ -1847,20 +1903,23 @@ button:focus-visible {
     FRAMES: [
       {
         id: 'white', name: '화이트', src: './assets/frame-white.png',
+        swatch: '#FFFFFF',
         accent: '#1A1A1A', bandColor: '#FFFFFF', bandText: '#1A1A1A',
         eventNameColor: '#1A1A1A', dateColor: '#1A1A1A',
         starTones: ['gold', 'gold', 'gold', 'gold']
       },
       {
         id: 'green', name: '그린', src: './assets/frame-green.png',
+        swatch: '#1F5A3C',
         accent: '#1F5A3C', bandColor: '#1F5A3C', bandText: '#FFFFFF',
         eventNameColor: '#1F5A3C', dateColor: '#1A1A1A',
         starTones: ['gold', 'accent', 'gold', 'accent']
       },
       {
         id: 'burgundy', name: '버건디', src: './assets/frame-burgundy.png',
-        accent: '#7A1F2B', bandColor: '#7A1F2B', bandText: '#FFFFFF',
-        eventNameColor: '#7A1F2B', dateColor: '#1A1A1A',
+        swatch: '#6E1E2B',
+        accent: '#6E1E2B', bandColor: '#6E1E2B', bandText: '#FFFFFF',
+        eventNameColor: '#6E1E2B', dateColor: '#1A1A1A',
         starTones: ['gold', 'accent', 'gold', 'accent']
       }
     ]
@@ -3504,6 +3563,12 @@ button:focus-visible {
     check.setAttribute('aria-hidden', 'true');
     check.textContent = '✓';
     name.appendChild(check);
+    // v1.5.1 — 라벨 왼쪽에 실제 프레임 색 동그라미 (화이트/그린/버건디 즉시 구분)
+    var swatch = document.createElement('span');
+    swatch.className = 'frame-swatch';
+    swatch.setAttribute('aria-hidden', 'true');
+    swatch.style.background = frame.swatch || frame.bandColor || frame.accent || '#FFFFFF';
+    name.appendChild(swatch);
     name.appendChild(document.createTextNode(frame.name));
 
     card.appendChild(art);
