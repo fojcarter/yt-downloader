@@ -2153,6 +2153,34 @@ button:focus-visible {
     /* ★ 투명 PNG 프레임은 아래 @PNG_FRAME_INSERT 자리에 "한 줄"만 추가하면 됩니다.
        (예: { id:'p01', type:'png', code:'05', name:'GOLD ARCH', axis:'PNG', gyeol:'골드', png:'./assets/frame-demo-transparent.png' },)
        cutPng: ['./assets/cut-1.png', ...] 를 함께 넣으면 컷별 투명 PNG도 덮입니다. */
+
+    /* v1.7.0 — 고급 파티 컨셉 투명 PNG 4종 (2026-12-18 제작)
+       1200×1800 RGBA · 사진 창 4칸(66/612, 66/786 · 522×696) 완전 투명 · 바깥 4mm 순백
+       문구는 PNG 안에 들어 있어(하단 밴드 y 1482~1753) 앱이 따로 그리지 않습니다. */
+    {
+      id: 'p05', type: 'png', code: '05', name: 'BURGUNDY VELVET', axis: '와인파티', gyeol: '버건디',
+      mood: '딥버건디 벨벳 바탕 · 샴페인골드 캘리그라피 ‘Wine & Grace’',
+      png: './assets/frame-05-burgundy.png',
+      swatches: ['#3D0A14', '#E9CB88', '#C9A227']
+    },
+    {
+      id: 'p06', type: 'png', code: '06', name: 'SILVER NIGHT', axis: '실버파티', gyeol: '네이비',
+      mood: '딥네이비 밤하늘 · 실버 오너먼트 · 화이트 세리프 ‘Merry Christmas’',
+      png: './assets/frame-06-silver-night.png',
+      swatches: ['#101C3A', '#E6EAF2', '#C3CBD9']
+    },
+    {
+      id: 'p07', type: 'png', code: '07', name: 'EVERGREEN PARTY', axis: '에버그린파티', gyeol: '딥레드',
+      mood: '딥레드 바탕 · 에버그린 솔잎·골드 스파클 · 골드 ‘REVIVAL IS HERE’',
+      png: './assets/frame-07-evergreen.png',
+      swatches: ['#8E1A26', '#F0D9A4', '#D8B45E']
+    },
+    {
+      id: 'p08', type: 'png', code: '08', name: 'IVORY LOUNGE', axis: '아이보리', gyeol: '아이보리',
+      mood: '아이보리 페이퍼 텍스처 · 골드 모노그램 ‘GTC’ · 세리프 문구',
+      png: './assets/frame-08-ivory-lounge.png',
+      swatches: ['#F4F0E6', '#B08638', '#6E5B44']
+    },
     // @PNG_FRAME_INSERT
   ];
 
