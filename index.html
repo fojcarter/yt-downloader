@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 좋은나무교회 2026-12-24 성탄 행사 포토부스 v1.4.0 — 자체 완결형 단일 HTML (외부 스크립트/API/폰트 없음)
+<!-- 좋은나무교회 2026-12-24 성탄 행사 포토부스 v1.5.0 — 자체 완결형 단일 HTML (외부 스크립트/API/폰트 없음)
      필요 파일: photobooth-index.html + ./assets/frame-white.png · frame-green.png · frame-burgundy.png · bgm.mp3 -->
 <html lang="ko">
 <head>
@@ -14,9 +14,9 @@
   <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAxMDAgMTAwJz48cmVjdCB3aWR0aD0nMTAwJyBoZWlnaHQ9JzEwMCcgcng9JzIyJyBmaWxsPScjRkZGOEVBJy8+PHBvbHlnb24gZmlsbD0nI0M5QTIyNycgcG9pbnRzPSc1MCwxMiA2MS44LDQ0LjIgOTYsNDQuMiA2OC40LDY0LjYgNzkuNCw5OCA1MCw3Ny44IDIwLjYsOTggMzEuNiw2NC42IDQsNDQuMiAzOC4yLDQ0LjInLz48L3N2Zz4=">
   <style>
 /* ==========================================================================
-   좋은나무교회 2026 성탄 포토부스 — v1.4.0 화면 스타일
+   좋은나무교회 2026 성탄 포토부스 — v1.5.0 화면 스타일
    아이패드 사파리(세로·가로) 우선. 외부 리소스 없음.
-   v1.4.0: 한 화면 = 한 기능. 시작 → 프레임 → 촬영 → 4컷 선택 → 색감 → 스티커 → 완성
+   v1.5.0: 한 화면 = 한 기능. 시작 → 프레임 → 촬영 → 4컷 선택 → 색감 → 스티커(80종) → 완성
            · <video>에 CSS filter를 절대 걸지 않음 (iOS WebKit 렌더 버그 회피)
            · 카메라 스테이지는 JS가 실제 px 크기를 지정 (flex/aspect-ratio 높이 붕괴 회피)
    ========================================================================== */
@@ -161,6 +161,13 @@ button:focus-visible {
   color: var(--muted);
   text-align: center;
   word-break: keep-all;
+}
+
+/* STEP 6 — 교회 프린터(FUJIFILM ApeosPort C3070)는 AirPrint가 아니라 Print Utility 앱으로 보내야 합니다. */
+.printer-app-hint {
+  margin-top: -2px;
+  font-weight: 800;
+  color: var(--green);
 }
 
 .step-kicker {
@@ -1227,9 +1234,11 @@ button:focus-visible {
 .sticker-cats {
   flex: 0 0 auto;
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
+  row-gap: 5px;
   padding: 6px clamp(14px, 3vw, 26px) 0;
-  overflow-x: auto;
+  overflow: visible;
   scrollbar-width: none;
 }
 
@@ -1239,6 +1248,7 @@ button:focus-visible {
 
 .cat-tab {
   flex: 0 0 auto;
+  max-width: 100%;
   padding: 7px 13px;
   border-radius: 999px;
   background: #FFFFFF;
@@ -1246,6 +1256,7 @@ button:focus-visible {
   color: var(--muted);
   font-size: clamp(12px, 1.5vw, 14px);
   font-weight: 800;
+  white-space: nowrap;
 }
 
 .cat-tab[aria-selected="true"] {
@@ -1392,8 +1403,33 @@ button:focus-visible {
   transform: translateX(-50%) translateY(0);
 }
 
-#print-area {
-  display: none;
+/* ==========================================================================
+   인쇄 전용 시트 (#print-sheet) — v1.5.0
+   · 평소에는 화면 왼쪽 밖에 4×6in 크기로 렌더해 둡니다.
+     (iOS Safari는 display:none 인 이미지를 인쇄 시점에 새로 디코딩하다 빈 페이지/멈춤이 되므로,
+      항상 렌더 상태로 두고 STEP 6 진입 시 decode()까지 끝내 둡니다.)
+   · @media print 에서만 화면 앞(left:0, opacity:1)으로 옮겨 4in×6in 한 장으로 출력합니다.
+   ========================================================================== */
+#print-sheet {
+  position: fixed;
+  left: -9999px;
+  top: 0;
+  width: 4in;
+  height: 6in;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: #FFFFFF;
+  z-index: -1;
+}
+
+#print-sheet img {
+  display: block;
+  width: 4in;
+  height: 6in;
+  object-fit: fill;
 }
 
 @media print {
@@ -1414,25 +1450,35 @@ button:focus-visible {
     print-color-adjust: exact;
   }
 
-  body > *:not(#print-area) {
+  body > *:not(#print-sheet) {
     display: none !important;
   }
 
-  #print-area {
-    display: block !important;
-    width: 4in;
-    height: 6in;
-    margin: 0;
-    padding: 0;
+  #print-sheet {
+    position: fixed !important;
+    left: 0 !important;
+    top: 0 !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: 4in !important;
+    height: 6in !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    overflow: hidden !important;
+    background: #FFFFFF !important;
+    z-index: 2147483647 !important;
     page-break-inside: avoid;
     page-break-after: avoid;
   }
 
-  #print-area img {
-    display: block;
-    width: 4in;
-    height: 6in;
-    object-fit: fill;
+  #print-sheet img {
+    display: block !important;
+    width: 4in !important;
+    height: 6in !important;
+    object-fit: fill !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
@@ -1491,7 +1537,7 @@ button:focus-visible {
         <p id="upload-status" class="hint" hidden></p>
       </div>
     </div>
-    <p class="start-foot">v1.4.0 · 사진은 이 기기 안에서만 처리되고 밖으로 전송되지 않아요.</p>
+    <p class="start-foot">v1.5.0 · 사진은 이 기기 안에서만 처리되고 밖으로 전송되지 않아요.</p>
     <input id="upload-input" type="file" accept="image/*" multiple hidden>
   </section>
 
@@ -1608,7 +1654,7 @@ button:focus-visible {
   </section>
 
   <!-- =========================================================================
-       5. STEP 5 · 스티커 꾸미기 — 큰 미리보기 + 40종 팔레트 + 크기/회전/삭제
+       5. STEP 5 · 스티커 꾸미기 — 큰 미리보기 + 80종 팔레트 + 크기/회전/삭제
        ========================================================================= -->
   <section id="screen-sticker" class="screen" aria-label="스티커 꾸미기 화면" aria-hidden="true">
     <header class="step-head">
@@ -1637,8 +1683,10 @@ button:focus-visible {
           </div>
         </div>
         <div class="sticker-cats" role="tablist" aria-label="스티커 분류">
-          <button class="cat-tab" type="button" role="tab" data-sticker-cat="xmas" aria-selected="true">크리스마스 <span>16</span></button>
-          <button class="cat-tab" type="button" role="tab" data-sticker-cat="church" aria-selected="false">교회·성탄 <span>10</span></button>
+          <button class="cat-tab" type="button" role="tab" data-sticker-cat="xmas" aria-selected="true">크리스마스·12월 <span>24</span></button>
+          <button class="cat-tab" type="button" role="tab" data-sticker-cat="church" aria-selected="false">교회·성탄 <span>18</span></button>
+          <button class="cat-tab" type="button" role="tab" data-sticker-cat="concert" aria-selected="false">음악회 <span>12</span></button>
+          <button class="cat-tab" type="button" role="tab" data-sticker-cat="ball" aria-selected="false">무도회·파티 <span>12</span></button>
           <button class="cat-tab" type="button" role="tab" data-sticker-cat="cute" aria-selected="false">귀여운 장식 <span>14</span></button>
         </div>
         <div id="sticker-strip" class="sticker-strip" role="group" aria-label="스티커 팔레트"></div>
@@ -1665,12 +1713,14 @@ button:focus-visible {
         <img id="finish-img" alt="완성된 4컷 포토부스 결과 사진" width="1200" height="1800">
       </div>
       <div class="finish-actions">
-        <button id="btn-save" class="btn btn-primary" type="button" disabled>사진 저장 · 공유</button>
+        <button id="btn-save" class="btn btn-primary" type="button" disabled>저장 / 프린터 앱으로 보내기</button>
+        <p id="printer-app-hint" class="hint printer-app-hint">교회 프린터는 보내기 → Print Utility 앱 선택</p>
         <button id="btn-download" class="btn btn-ghost" type="button" disabled hidden>파일로 내려받기</button>
         <div class="finish-btn-row">
           <button id="btn-print" class="btn btn-ghost" type="button" disabled>4×6 인쇄</button>
           <button id="btn-finish-home" class="btn btn-quiet" type="button">처음으로</button>
         </div>
+        <p id="print-hint" class="hint">AirPrint가 안 되는 프린터면 위 ‘저장 / 프린터 앱으로 보내기’에서 Print Utility 앱을 선택해 주세요.</p>
         <p id="save-hint" class="hint"></p>
       </div>
     </div>
@@ -1683,20 +1733,22 @@ button:focus-visible {
        첫 사용자 제스처('시작하기') 전에는 절대 재생하지 않습니다 (iOS 사파리 정책). -->
   <audio id="bgm" preload="auto" loop playsinline></audio>
 
-  <!-- 인쇄 전용 영역: @media print에서 이 요소와 결과 이미지만 4in×6in로 출력 -->
-  <div id="print-area" aria-hidden="true">
-    <img id="print-img" alt="">
+  <!-- 인쇄 전용 시트: 평소에는 화면 밖(off-screen)에 렌더해 이미지를 미리 디코딩해 두고,
+       @media print 에서만 left:0 · 4in×6in 로 앞에 놓여 한 장으로 출력됩니다.
+       STEP 6 에 들어오면 여기 #print-img 에 최종 1200×1800 dataURL이 미리 들어갑니다. -->
+  <div id="print-sheet" aria-hidden="true">
+    <img id="print-img" alt="" width="1200" height="1800" decoding="sync">
   </div>
 
   <script>
 
 
 /*
- * 좋은나무교회 2026 성탄 포토부스 — v1.4.0 동작 (photobooth-index.html 단일 파일)
+ * 좋은나무교회 2026 성탄 포토부스 — v1.5.0 동작 (photobooth-index.html 단일 파일)
  * ---------------------------------------------------------------------------
  * 한 화면 = 한 기능. 전체 흐름:
  *   시작 → STEP 1 프레임 선택 → STEP 2 6컷 촬영(컷마다 3초 카운트다운 + 컷 사이 5초 대기)
- *        → STEP 3 4컷 선택(15초) → STEP 4 색감 8종 → STEP 5 스티커 40종 → STEP 6 완성·저장·인쇄
+ *        → STEP 3 4컷 선택(15초) → STEP 4 색감 8종 → STEP 5 스티커 80종 → STEP 6 완성·저장·인쇄
  *
  * v1.4.0 카메라 수정 (iOS Safari 실기기에서 프리뷰가 안 보이던 문제)
  *   1) <video>에 CSS filter(...)를 절대 걸지 않습니다. 색감은 촬영 뒤 캔버스에서만 적용.
@@ -1710,6 +1762,16 @@ button:focus-visible {
  *   4) facingMode:{ideal:'user'} 실패 시 제약 없는 폴백까지 시도하고,
  *      화면 오른쪽 위에 “카메라 다시 연결” 버튼을 항상 둡니다.
  *
+ * v1.5.0 수정
+ *   1) STEP 6 ‘4×6 인쇄’ — iOS Safari에서 인쇄 시트가 안 뜨던 문제
+ *      · 클릭 핸들러 안에서 await/setTimeout 없이 동기적으로 window.print() 호출
+ *      · STEP 6 진입 시 #print-img 에 최종 1200×1800 dataURL 을 미리 넣고 decode() 까지 완료
+ *      · #print-sheet 는 평소 화면 밖(left:-9999px, opacity:0)에 렌더 → @media print 에서만 4in×6in
+ *      · 인쇄가 막히는 환경이면 공유 시트(‘프린트’)로 우회하거나 안내 토스트
+ *   2) 스티커 40종 → 80종 (크리스마스·12월 24 / 교회·성탄 18 / 음악회 12 / 무도회·파티 12 / 귀여운 장식 14)
+ *   3) 교회 프린터(FUJIFILM ApeosPort C3070)는 AirPrint 미지원 → 공유 버튼을
+ *      ‘저장 / 프린터 앱으로 보내기’ 로 바꾸고 Print Utility 앱 안내를 함께 표시
+ *
  * 서버 없음 · 외부 스크립트/API/폰트 없음. 사진은 브라우저 메모리 안에서만 처리되며 어디에도 전송하지 않습니다.
  * 새로고침하면 사진 상태는 모두 사라지고 시작 화면부터 다시 시작합니다.
  *
@@ -1722,7 +1784,7 @@ button:focus-visible {
   // 동작 설정
   // -------------------------------------------------------------------------
   var CFG = {
-    APP_VERSION: '1.4.0',
+    APP_VERSION: '1.5.0',
 
     TOTAL_CUTS: 6,             // 총 촬영 컷 수
     SELECT_CUTS: 4,            // 결과에 들어갈 컷 수 (2×2)
@@ -1772,7 +1834,7 @@ button:focus-visible {
     },
 
     /*
-     * v1.4.0 프레임 목록 — 여기에 항목을 추가하기만 하면 STEP 1 화면이 자동으로 배치합니다.
+     * 프레임 목록 — 여기에 항목을 추가하기만 하면 STEP 1 화면이 자동으로 배치합니다.
      *   id     : 고유 문자열
      *   name   : 화면에 보이는 이름
      *   src    : 프레임 PNG 경로 (없애거나 ''로 두면 아래 색으로 그린 대체 프레임을 사용)
@@ -1836,22 +1898,28 @@ button:focus-visible {
   };
 
   // -------------------------------------------------------------------------
-  // 스티커 40종 — 외부 요청 0건 · 자체 제작 플랫 벡터 SVG (Data URL)
-  //   크리스마스 16종 + 교회·성탄 10종 + 귀여운 장식 14종 = 40종 (모두 다른 디자인)
+  // 스티커 80종 (v1.5.0) — 외부 요청 0건 · 자체 제작 플랫 벡터 SVG (Data URL)
+  //   크리스마스·12월 24종(기존 16 + 추가 8) + 교회·성탄 18종(기존 10 + 추가 8)
+  //   + 음악회 12종 + 무도회·파티 12종 + 귀여운 장식 14종 = 80종 (id·이름·그림 모두 중복 0)
   //   모든 SVG는 100×100 viewBox 안에 그려 1200×1800 캔버스에 선명하게 합성합니다.
   // -------------------------------------------------------------------------
   var STICKER_CATEGORIES = [
-    { id: 'xmas', name: '크리스마스' },
+    { id: 'xmas', name: '크리스마스·12월' },
     { id: 'church', name: '교회·성탄' },
+    { id: 'concert', name: '음악회' },
+    { id: 'ball', name: '무도회·파티' },
     { id: 'cute', name: '귀여운 장식' }
   ];
+
+  // 글자가 들어간 스티커의 폰트 — 외부 폰트를 받지 않고 기기 기본 산세리프만 사용합니다.
+  var SANS = 'Apple SD Gothic Neo, Noto Sans KR, Noto Sans CJK KR, Malgun Gothic, sans-serif';
 
   function stickerSvg(inner) {
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">' + inner + '</svg>';
   }
 
   var STICKERS = [
-    // ===================== 크리스마스 16종 =====================
+    // ===================== 크리스마스·12월 24종 (기존 16 + v1.5 추가 8) =====================
     { id: 'santa-hat', name: '산타모자', cat: 'xmas', svg: stickerSvg(
       `<path d="M15 64 C16 37 40 17 76 22 C66 30 62 44 65 64 Z" fill="#C8393F"/>` +
       `<path d="M57 27 C63 24 70 23 76 22 C73 27 68 30 64 35 Z" fill="#A92E36"/>` +
@@ -1993,7 +2061,110 @@ button:focus-visible {
       `<circle cx="38" cy="62" r="2" fill="#F58A86"/><circle cx="54" cy="64" r="2" fill="#F58A86"/><circle cx="46" cy="74" r="2" fill="#F58A86"/>`
     ) },
 
-    // ===================== 교회·성탄 10종 =====================
+    // ---------- 12월·성탄 추가 8종 (v1.5.0) ----------
+    { id: 'cal-dec24', name: 'DEC 24 달력', cat: 'xmas', svg: stickerSvg(
+      `<rect x="12" y="22" width="76" height="66" rx="9" fill="#FFF8EA" stroke="#D8CBB0" stroke-width="2.5"/>` +
+      `<path d="M12 31 C12 26 16 22 21 22 H79 C84 22 88 26 88 31 V40 H12 Z" fill="#C8393F"/>` +
+      `<rect x="24" y="14" width="7" height="15" rx="3.5" fill="#8F9BA6"/>` +
+      `<rect x="69" y="14" width="7" height="15" rx="3.5" fill="#8F9BA6"/>` +
+      `<text x="50" y="36" text-anchor="middle" font-family="${SANS}" font-size="11" font-weight="900" fill="#FFF8EA">DEC</text>` +
+      `<text x="50" y="76" text-anchor="middle" font-family="${SANS}" font-size="28" font-weight="900" fill="#1F5A3C">24</text>` +
+      `<circle cx="50" cy="83" r="2.4" fill="#C9A227"/>` +
+      `<circle cx="22" cy="47" r="2" fill="#E3D6BA"/><circle cx="78" cy="47" r="2" fill="#E3D6BA"/>`
+    ) },
+    { id: 'cal-dec25', name: 'DEC 25 달력', cat: 'xmas', svg: stickerSvg(
+      `<rect x="14" y="24" width="72" height="64" rx="10" fill="#FFFFFF" stroke="#BFD7C9" stroke-width="2.5"/>` +
+      `<path d="M14 34 C14 28.5 18.5 24 24 24 H76 C81.5 24 86 28.5 86 34 V42 H14 Z" fill="#1F5A3C"/>` +
+      `<path d="M30 16 V24" stroke="#C9A227" stroke-width="4.5" stroke-linecap="round"/>` +
+      `<path d="M70 16 V24" stroke="#C9A227" stroke-width="4.5" stroke-linecap="round"/>` +
+      `<text x="50" y="38" text-anchor="middle" font-family="${SANS}" font-size="10.5" font-weight="900" fill="#FFF8EA">DEC</text>` +
+      `<text x="50" y="76" text-anchor="middle" font-family="${SANS}" font-size="27" font-weight="900" fill="#C8393F">25</text>` +
+      `<path d="M75 78.5 L76.6 82.5 L80.6 83.1 L77.6 85.9 L78.4 89.9 L75 87.7 L71.6 89.9 L72.4 85.9 L69.4 83.1 L73.4 82.5 Z" fill="#C9A227"/>` +
+      `<path d="M22 50 H32 M22 56 H28" stroke="#BFD7C9" stroke-width="2.5" stroke-linecap="round"/>`
+    ) },
+    { id: 'snow-globe', name: '스노우볼', cat: 'xmas', svg: stickerSvg(
+      `<rect x="18" y="68" width="64" height="10" rx="5" fill="#A97C52"/>` +
+      `<path d="M22 76 H78 L72 88 Q50 93 28 88 Z" fill="#8B5E3C"/>` +
+      `<circle cx="50" cy="44" r="31" fill="#EAF4FA" stroke="#C9DCE5" stroke-width="2.5"/>` +
+      `<path d="M19 47 C30 41 40 47 50 47 C60 47 70 41 81 47 L81 58 A31 31 0 0 1 19 58 Z" fill="#FFFFFF"/>` +
+      `<path d="M50 28 L58 42 H42 Z" fill="#1F5A3C"/>` +
+      `<path d="M50 22 L55 33 H45 Z" fill="#2E7D54"/>` +
+      `<rect x="48" y="42" width="4" height="6" rx="1" fill="#8B5E3C"/>` +
+      `<circle cx="32" cy="56" r="3" fill="#C8393F"/>` +
+      `<circle cx="67" cy="58" r="3" fill="#C9A227"/>` +
+      `<circle cx="36" cy="24" r="2" fill="#FFFFFF"/><circle cx="62" cy="20" r="2.4" fill="#FFFFFF"/><circle cx="46" cy="17" r="1.8" fill="#FFFFFF"/>` +
+      `<circle cx="58" cy="60" r="1.8" fill="#FFFFFF"/><circle cx="26" cy="44" r="1.6" fill="#FFFFFF"/>` +
+      `<path d="M33 30 C27 36 25 42 26 47" stroke="#FFFFFF" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.95"/>` +
+      `<circle cx="50" cy="76" r="2.5" fill="#C9A227"/>`
+    ) },
+    { id: 'fireplace', name: '벽난로', cat: 'xmas', svg: stickerSvg(
+      `<rect x="8" y="16" width="84" height="74" rx="5" fill="#7A1F2B"/>` +
+      `<g stroke="#8E2A34" stroke-width="3">` +
+      `<path d="M8 32 H92"/><path d="M8 50 H92"/><path d="M8 68 H92"/>` +
+      `<path d="M26 16 V32"/><path d="M60 16 V32"/><path d="M44 32 V50"/><path d="M78 32 V50"/>` +
+      `<path d="M24 50 V68"/><path d="M58 50 V68"/><path d="M40 68 V90"/><path d="M74 68 V90"/>` +
+      `</g>` +
+      `<rect x="6" y="8" width="88" height="10" rx="4" fill="#8B5E3C"/>` +
+      `<rect x="26" y="46" width="48" height="44" rx="4" fill="#2B1B14"/>` +
+      `<path d="M50 86 C39 78 33 67 40 56 C42 65 49 63 48 56 C48 65 57 63 56 56 C62 67 61 78 50 86 Z" fill="#E8862E"/>` +
+      `<path d="M50 84 C44 78 42 71 47 65 C47 71 52 70 51 64 C56 70 56 78 50 84 Z" fill="#F2D06B"/>` +
+      `<rect x="34" y="84" width="32" height="5" rx="2.5" fill="#5E3A22"/>` +
+      `<circle cx="22" cy="84" r="2.5" fill="#C9A227"/><circle cx="78" cy="84" r="2.5" fill="#C9A227"/>`
+    ) },
+    { id: 'scarf', name: '털목도리', cat: 'xmas', svg: stickerSvg(
+      `<path d="M24 30 C30 44 70 44 76 30" stroke="#C8393F" stroke-width="15" fill="none" stroke-linecap="round"/>` +
+      `<path d="M24 30 C30 44 70 44 76 30" stroke="#A92E36" stroke-width="15" fill="none" stroke-linecap="round" stroke-dasharray="7 9" opacity="0.35"/>` +
+      `<path d="M26 26 C21 36 21 46 26 58 C30 69 30 78 26 88 C36 93 47 89 48 80 C49 66 46 54 42 44 C38 34 38 30 42 24 Z" fill="#C8393F"/>` +
+      `<path d="M62 24 C66 32 66 40 62 50 C58 60 58 72 62 82 C66 91 76 92 80 86 C84 78 80 66 76 54 C72 42 72 32 74 26 Z" fill="#A92E36"/>` +
+      `<g stroke="#FFF8EA" stroke-width="4" stroke-linecap="round" opacity="0.9">` +
+      `<path d="M24 44 L43 48"/><path d="M24 60 L44 63"/><path d="M63 52 L79 48"/><path d="M62 68 L80 64"/>` +
+      `</g>` +
+      `<g stroke="#A92E36" stroke-width="1.6" fill="none" opacity="0.6">` +
+      `<path d="M29 34 L33 38 L37 34"/><path d="M29 52 L33 56 L37 52"/><path d="M66 40 L70 44 L74 40"/><path d="M66 58 L70 62 L74 58"/>` +
+      `</g>` +
+      `<g stroke="#8B5E3C" stroke-width="2.4" stroke-linecap="round">` +
+      `<path d="M28 90 V96"/><path d="M35 92 V98"/><path d="M42 90 V96"/>` +
+      `<path d="M64 90 V96"/><path d="M71 92 V98"/><path d="M77 89 V95"/>` +
+      `</g>`
+    ) },
+    { id: 'beanie', name: '털모자', cat: 'xmas', svg: stickerSvg(
+      `<circle cx="50" cy="15" r="9" fill="#FFFFFF" stroke="#E3D6BA" stroke-width="2"/>` +
+      `<path d="M50 18 C50 15 47 13 44 14" stroke="#E3D6BA" stroke-width="1.6" fill="none"/>` +
+      `<path d="M22 58 C22 34 34 20 50 20 C66 20 78 34 78 58 Z" fill="#C8393F"/>` +
+      `<path d="M31 36 C36 27 43 22 50 21" stroke="#A92E36" stroke-width="3" fill="none" stroke-linecap="round"/>` +
+      `<rect x="18" y="56" width="64" height="16" rx="8" fill="#FFF8EA" stroke="#E3D6BA" stroke-width="2.5"/>` +
+      `<g stroke="#E3D6BA" stroke-width="2" stroke-linecap="round">` +
+      `<path d="M30 58 V70"/><path d="M40 58 V70"/><path d="M50 58 V70"/><path d="M60 58 V70"/><path d="M70 58 V70"/>` +
+      `</g>`
+    ) },
+    { id: 'sparkler', name: '스파클러 불꽃', cat: 'xmas', svg: stickerSvg(
+      `<circle cx="50" cy="34" r="17" fill="#F2D06B" opacity="0.3"/>` +
+      `<path d="M44 91 L52 50" stroke="#8F9BA6" stroke-width="5" stroke-linecap="round"/>` +
+      `<path d="M44 91 L48 72" stroke="#C8D2D9" stroke-width="2" stroke-linecap="round" opacity="0.8"/>` +
+      `<g stroke="#C9A227" stroke-width="3.4" stroke-linecap="round">` +
+      `<path d="M50 8 V19"/><path d="M50 49 V56"/><path d="M22 34 H33"/><path d="M67 34 H78"/>` +
+      `<path d="M30 14 L37 21"/><path d="M70 14 L63 21"/><path d="M30 54 L37 47"/><path d="M70 54 L63 47"/>` +
+      `</g>` +
+      `<g stroke="#FFF8EA" stroke-width="2" stroke-linecap="round">` +
+      `<path d="M50 15 V20"/><path d="M50 46 V50"/><path d="M28 34 H33"/><path d="M67 34 H72"/>` +
+      `</g>` +
+      `<circle cx="50" cy="34" r="5" fill="#FFF8EA"/>` +
+      `<circle cx="24" cy="52" r="2" fill="#F2D06B"/><circle cx="78" cy="22" r="2.4" fill="#F2D06B"/>` +
+      `<circle cx="34" cy="8" r="1.8" fill="#F2D06B"/><circle cx="68" cy="63" r="2" fill="#F2D06B"/>`
+    ) },
+    { id: 'ribbon-card', name: '성탄 리본 카드', cat: 'xmas', svg: stickerSvg(
+      `<rect x="12" y="30" width="76" height="56" rx="6" fill="#FFF8EA" stroke="#D8CBB0" stroke-width="2.5"/>` +
+      `<path d="M12 32 C22 42 32 47 46 48 H54 C68 47 78 42 88 32 Z" fill="#E3BE4A" opacity="0.3"/>` +
+      `<rect x="44" y="30" width="12" height="56" fill="#C9A227"/>` +
+      `<rect x="12" y="47" width="76" height="12" fill="#C9A227"/>` +
+      `<path d="M50 30 C42 18 28 18 28 26 C28 34 42 34 50 30 Z" fill="#E3BE4A" stroke="#C9A227" stroke-width="2"/>` +
+      `<path d="M50 30 C58 18 72 18 72 26 C72 34 58 34 50 30 Z" fill="#E3BE4A" stroke="#C9A227" stroke-width="2"/>` +
+      `<circle cx="50" cy="30" r="5" fill="#F2D06B" stroke="#C9A227" stroke-width="2"/>` +
+      `<circle cx="22" cy="38" r="2" fill="#C8393F"/><circle cx="78" cy="70" r="2" fill="#C8393F"/>` +
+      `<circle cx="72" cy="38" r="1.6" fill="#2E7D54"/><circle cx="28" cy="70" r="1.6" fill="#2E7D54"/>`
+    ) },
+
+    // ===================== 교회·성탄 18종 (기존 10 + v1.5 추가 8) =====================
     { id: 'chapel', name: '작은 교회당', cat: 'church', svg: stickerSvg(
       `<rect x="14" y="84" width="74" height="6" rx="3" fill="#E7F1EB"/>` +
       `<rect x="20" y="48" width="42" height="38" rx="3" fill="#FFF8EA" stroke="#D8CBB0" stroke-width="2"/>` +
@@ -2090,7 +2261,405 @@ button:focus-visible {
       `<circle cx="82" cy="26" r="2.5" fill="#F2D06B"/><circle cx="18" cy="72" r="2.5" fill="#F2D06B"/>`
     ) },
 
-    // ===================== 귀여운 장식 14종 =====================
+    // ---------- 교회·성탄 추가 8종 (v1.5.0) ----------
+    { id: 'pipe-organ', name: '파이프 오르간', cat: 'church', svg: stickerSvg(
+      `<g stroke="#7E8B96" stroke-width="1.8">` +
+      `<path d="M13 68 V36 Q13 32 17.5 32 Q22 32 22 36 V68 Z" fill="#C8D2D9"/>` +
+      `<path d="M26 68 V26 Q26 22 30.5 22 Q35 22 35 26 V68 Z" fill="#D7DEE4"/>` +
+      `<path d="M38 68 V16 Q38 11 43 11 Q48 11 48 16 V68 Z" fill="#C8D2D9"/>` +
+      `<path d="M50 68 V10 Q50 5 55 5 Q60 5 60 10 V68 Z" fill="#D7DEE4"/>` +
+      `<path d="M62 68 V20 Q62 15 67 15 Q72 15 72 20 V68 Z" fill="#C8D2D9"/>` +
+      `<path d="M74 68 V30 Q74 26 78.5 26 Q83 26 83 30 V68 Z" fill="#D7DEE4"/>` +
+      `</g>` +
+      `<g fill="#FFFFFF" opacity="0.55">` +
+      `<rect x="16" y="40" width="3" height="24" rx="1.5"/><rect x="29" y="30" width="3" height="34" rx="1.5"/>` +
+      `<rect x="41" y="20" width="3" height="44" rx="1.5"/><rect x="53" y="14" width="3" height="50" rx="1.5"/>` +
+      `<rect x="65" y="24" width="3" height="40" rx="1.5"/><rect x="77" y="34" width="3" height="30" rx="1.5"/>` +
+      `</g>` +
+      `<rect x="8" y="68" width="84" height="22" rx="4" fill="#8B5E3C"/>` +
+      `<rect x="12" y="71" width="76" height="10" rx="2" fill="#FFF8EA"/>` +
+      `<g stroke="#8F9BA6" stroke-width="1.8"><path d="M25 71 V81"/><path d="M37 71 V81"/><path d="M49 71 V81"/><path d="M61 71 V81"/><path d="M73 71 V81"/></g>` +
+      `<g fill="#1A1A1A"><rect x="20" y="71" width="5" height="6"/><rect x="32" y="71" width="5" height="6"/><rect x="44" y="71" width="5" height="6"/><rect x="56" y="71" width="5" height="6"/><rect x="68" y="71" width="5" height="6"/></g>` +
+      `<rect x="20" y="85" width="60" height="5" rx="2.5" fill="#5E3A22"/>`
+    ) },
+    { id: 'stained-glass', name: '스테인드글라스', cat: 'church', svg: stickerSvg(
+      `<defs><clipPath id="pb-sg-arch"><path d="M20 90 V46 A30 30 0 0 1 80 46 V90 Z"/></clipPath></defs>` +
+      `<path d="M20 90 V46 A30 30 0 0 1 80 46 V90 Z" fill="#F3FAFD"/>` +
+      `<g clip-path="url(#pb-sg-arch)">` +
+      `<path d="M35 20 A15 15 0 0 1 65 20 A15 15 0 0 1 50 32 A15 15 0 0 1 35 20 Z" fill="#F2D06B" opacity="0.8"/>` +
+      `<rect x="20" y="32" width="30" height="16" fill="#C8393F" opacity="0.65"/>` +
+      `<rect x="50" y="32" width="30" height="16" fill="#7FB6E0" opacity="0.7"/>` +
+      `<rect x="20" y="48" width="15" height="14" fill="#C9A227" opacity="0.7"/>` +
+      `<rect x="35" y="48" width="30" height="14" fill="#2E7D54" opacity="0.6"/>` +
+      `<rect x="65" y="48" width="15" height="14" fill="#C8393F" opacity="0.55"/>` +
+      `<rect x="20" y="62" width="24" height="14" fill="#7FB6E0" opacity="0.6"/>` +
+      `<rect x="44" y="62" width="18" height="14" fill="#C9A227" opacity="0.6"/>` +
+      `<rect x="62" y="62" width="18" height="14" fill="#2E7D54" opacity="0.55"/>` +
+      `<rect x="20" y="76" width="15" height="14" fill="#C8393F" opacity="0.5"/>` +
+      `<rect x="35" y="76" width="30" height="14" fill="#F2D06B" opacity="0.6"/>` +
+      `<rect x="65" y="76" width="15" height="14" fill="#7FB6E0" opacity="0.6"/>` +
+      `</g>` +
+      `<path d="M20 90 V46 A30 30 0 0 1 80 46 V90 Z" fill="none" stroke="#8F9BA6" stroke-width="3"/>` +
+      `<path d="M20 48 H80 M20 62 H80 M20 76 H80 M35 32 V90 M65 32 V90" stroke="#8F9BA6" stroke-width="1.3" opacity="0.5"/>` +
+      `<path d="M13 90 H87" stroke="#8F9BA6" stroke-width="4" stroke-linecap="round"/>`
+    ) },
+    { id: 'bible', name: '성경책', cat: 'church', svg: stickerSvg(
+      `<rect x="16" y="20" width="64" height="64" rx="5" fill="#7A1F2B"/>` +
+      `<rect x="16" y="20" width="9" height="64" rx="4" fill="#5E1620"/>` +
+      `<rect x="79" y="24" width="7" height="56" rx="2" fill="#FFF8EA" stroke="#E3D6BA" stroke-width="1.5"/>` +
+      `<g stroke="#E3D6BA" stroke-width="1.2" opacity="0.85">` +
+      `<path d="M80 31 H85"/><path d="M80 38 H85"/><path d="M80 45 H85"/><path d="M80 52 H85"/><path d="M80 59 H85"/><path d="M80 66 H85"/><path d="M80 73 H85"/>` +
+      `</g>` +
+      `<rect x="28" y="28" width="45" height="48" rx="3" fill="none" stroke="#C9A227" stroke-width="2"/>` +
+      `<path d="M46 40 H58" stroke="#C9A227" stroke-width="4.5" stroke-linecap="round"/>` +
+      `<path d="M52 34 V64" stroke="#C9A227" stroke-width="4.5" stroke-linecap="round"/>` +
+      `<path d="M70 20 V40 L76 34 L82 40 V20" fill="#C9A227" opacity="0.9"/>`
+    ) },
+    { id: 'candelabra', name: '3단 촛대', cat: 'church', svg: stickerSvg(
+      `<path d="M36 90 H64 L58 82 H42 Z" fill="#C9A227"/>` +
+      `<rect x="47" y="52" width="6" height="32" fill="#C9A227"/>` +
+      `<path d="M50 58 C36 58 28 63 24 70 M50 58 C64 58 72 63 76 70" stroke="#C9A227" stroke-width="5" fill="none" stroke-linecap="round"/>` +
+      `<rect x="17" y="68" width="16" height="5" rx="2.5" fill="#C9A227"/>` +
+      `<rect x="67" y="68" width="16" height="5" rx="2.5" fill="#C9A227"/>` +
+      `<rect x="43" y="50" width="14" height="5" rx="2.5" fill="#C9A227"/>` +
+      `<rect x="20" y="44" width="10" height="25" rx="3" fill="#FFF8EA" stroke="#D8CBB0" stroke-width="2"/>` +
+      `<rect x="45" y="32" width="10" height="19" rx="3" fill="#FFF8EA" stroke="#D8CBB0" stroke-width="2"/>` +
+      `<rect x="70" y="44" width="10" height="25" rx="3" fill="#FFF8EA" stroke="#D8CBB0" stroke-width="2"/>` +
+      `<path d="M25 32 C30 38 30 43 25 45 C20 43 20 38 25 32 Z" fill="#E8862E"/>` +
+      `<path d="M50 19 C56 26 56 31 50 33 C44 31 44 26 50 19 Z" fill="#E8862E"/>` +
+      `<path d="M75 32 C80 38 80 43 75 45 C70 43 70 38 75 32 Z" fill="#E8862E"/>` +
+      `<path d="M50 25 C53 29 53 31 50 32 C47 31 47 29 50 25 Z" fill="#F2D06B"/>`
+    ) },
+    { id: 'lamb', name: '어린 양', cat: 'church', svg: stickerSvg(
+      `<g fill="#FFFFFF" stroke="#E3D6BA" stroke-width="2">` +
+      `<circle cx="34" cy="48" r="11"/><circle cx="46" cy="42" r="12"/><circle cx="58" cy="46" r="11"/>` +
+      `<circle cx="40" cy="58" r="11"/><circle cx="54" cy="60" r="11"/><circle cx="64" cy="54" r="9"/>` +
+      `<circle cx="24" cy="56" r="5"/>` +
+      `</g>` +
+      `<rect x="32" y="66" width="6" height="16" rx="3" fill="#E8B48C"/>` +
+      `<rect x="46" y="68" width="6" height="15" rx="3" fill="#E8B48C"/>` +
+      `<rect x="58" y="66" width="6" height="16" rx="3" fill="#E8B48C"/>` +
+      `<ellipse cx="66" cy="32" rx="8" ry="4.5" fill="#E8B48C" transform="rotate(-25 66 32)"/>` +
+      `<circle cx="76" cy="42" r="12" fill="#F2D8B8"/>` +
+      `<circle cx="79" cy="39" r="2" fill="#1A1A1A"/>` +
+      `<path d="M86 45 Q82 50 77 48" stroke="#B9846A" stroke-width="2" fill="none" stroke-linecap="round"/>` +
+      `<circle cx="85" cy="47" r="1.8" fill="#D9A57A"/>` +
+      `<path d="M34 74 Q30 78 26 76" stroke="#C9A227" stroke-width="2.4" fill="none" stroke-linecap="round"/>`
+    ) },
+    { id: 'magi-crown', name: '동방박사 별빛 왕관', cat: 'church', svg: stickerSvg(
+      `<path d="M14 70 L22 30 L38 50 L50 22 L62 50 L78 30 L86 70 Z" fill="#1B2A4A" stroke="#C9A227" stroke-width="2"/>` +
+      `<rect x="14" y="66" width="72" height="14" rx="4" fill="#C9A227"/>` +
+      `<path d="M50 6 L53.2 13.4 L61 14.4 L55 19.8 L56.8 27.6 L50 23.4 L43.2 27.6 L45 19.8 L39 14.4 L46.8 13.4 Z" fill="#F2D06B"/>` +
+      `<circle cx="22" cy="28" r="3" fill="#F2D06B"/><circle cx="78" cy="28" r="3" fill="#F2D06B"/>` +
+      `<path d="M37 56 L38.4 59.4 L42 60 L39.4 62.6 L40 66 L37 64.2 L34 66 L34.6 62.6 L32 60 L35.6 59.4 Z" fill="#F2D06B" opacity="0.9"/>` +
+      `<path d="M63 56 L64.4 59.4 L68 60 L65.4 62.6 L66 66 L63 64.2 L60 66 L60.6 62.6 L58 60 L61.6 59.4 Z" fill="#F2D06B" opacity="0.9"/>` +
+      `<circle cx="34" cy="73" r="4" fill="#C8393F"/><circle cx="50" cy="73" r="4.5" fill="#7FB6E0"/><circle cx="66" cy="73" r="4" fill="#2E7D54"/>`
+    ) },
+    { id: 'grace-badge', name: '은혜 배지', cat: 'church', svg: stickerSvg(
+      `<path d="M50 6 L58 18 L72 14 L72 30 L86 38 L74 50 L86 62 L72 70 L72 86 L58 82 L50 94 L42 82 L28 86 L28 70 L14 62 L26 50 L14 38 L28 30 L28 14 L42 18 Z" fill="#7A1F2B"/>` +
+      `<circle cx="50" cy="50" r="30" fill="#FFF8EA"/>` +
+      `<circle cx="50" cy="50" r="30" fill="none" stroke="#C9A227" stroke-width="2.5"/>` +
+      `<text x="50" y="60" text-anchor="middle" font-family="${SANS}" font-size="22" font-weight="900" fill="#7A1F2B">은혜</text>` +
+      `<path d="M30 36 L31.4 39 L34.6 39.5 L32.2 41.8 L32.8 45 L30 43.4 L27.2 45 L27.8 41.8 L25.4 39.5 L28.6 39 Z" fill="#C9A227" opacity="0.85"/>` +
+      `<circle cx="70" cy="38" r="2" fill="#C9A227"/>`
+    ) },
+    { id: 'merry-banner', name: '메리 성탄 배너', cat: 'church', svg: stickerSvg(
+      `<path d="M14 32 L4 24 V74 L14 66 Z" fill="#2E7D54"/>` +
+      `<path d="M86 32 L96 24 V74 L86 66 Z" fill="#2E7D54"/>` +
+      `<path d="M14 32 H86 V68 H14 Z" fill="#1F5A3C"/>` +
+      `<rect x="18" y="36" width="64" height="28" rx="3" fill="none" stroke="#C9A227" stroke-width="2"/>` +
+      `<text x="50" y="55" text-anchor="middle" font-family="${SANS}" font-size="15" font-weight="900" fill="#F2D06B">메리 성탄</text>` +
+      `<path d="M50 12 L52.2 17.4 L58 18.2 L53.8 21.8 L55 27.4 L50 24.4 L45 27.4 L46.2 21.8 L42 18.2 L47.8 17.4 Z" fill="#C9A227"/>`
+    ) },
+
+    // ---------- 음악회 12종 (v1.5.0) ----------
+    { id: 'grand-piano', name: '그랜드 피아노', cat: 'concert', svg: stickerSvg(
+      `<path d="M18 40 C28 26 60 22 82 34 C88 37 88 46 82 48 L22 52 Z" fill="#1A1A1A"/>` +
+      `<path d="M24 32 C36 26 58 26 74 33" stroke="#3A3A3A" stroke-width="2" fill="none"/>` +
+      `<path d="M22 52 L82 48 L82 60 L18 62 Z" fill="#2E2E2E"/>` +
+      `<rect x="18" y="58" width="64" height="11" rx="2" fill="#FFF8EA" stroke="#8F9BA6" stroke-width="1.6"/>` +
+      `<g fill="#1A1A1A">` +
+      `<rect x="24" y="58" width="4" height="7"/><rect x="32" y="58" width="4" height="7"/><rect x="40" y="58" width="4" height="7"/>` +
+      `<rect x="50" y="58" width="4" height="7"/><rect x="58" y="58" width="4" height="7"/><rect x="66" y="58" width="4" height="7"/><rect x="74" y="58" width="4" height="7"/>` +
+      `</g>` +
+      `<path d="M24 69 V86" stroke="#1A1A1A" stroke-width="3.6" stroke-linecap="round"/>` +
+      `<path d="M52 69 V86" stroke="#1A1A1A" stroke-width="3.6" stroke-linecap="round"/>` +
+      `<path d="M76 69 V82" stroke="#1A1A1A" stroke-width="3.6" stroke-linecap="round"/>` +
+      `<rect x="40" y="86" width="22" height="4" rx="2" fill="#1A1A1A"/>` +
+      `<circle cx="72" cy="30" r="2.6" fill="#C9A227" opacity="0.9"/>`
+    ) },
+    { id: 'violin', name: '바이올린', cat: 'concert', svg: stickerSvg(
+      `<circle cx="50" cy="13" r="6" fill="none" stroke="#4A2C18" stroke-width="3.4"/>` +
+      `<rect x="46" y="17" width="8" height="17" rx="2.5" fill="#4A2C18"/>` +
+      `<path d="M50 33 C38 35 30 44 35 53 C38 59 38 61 35 67 C30 77 38 90 50 90 C62 90 70 77 65 67 C62 61 62 59 65 53 C70 44 62 35 50 33 Z" fill="#8B5E3C"/>` +
+      `<path d="M35 53 C42 55 58 55 65 53" stroke="#5E3A22" stroke-width="1.8" fill="none"/>` +
+      `<path d="M43 62 C40 66 41 72 44 74 M57 62 C60 66 59 72 56 74" stroke="#2B1B14" stroke-width="2" fill="none" stroke-linecap="round"/>` +
+      `<path d="M47 35 V88 M50 35 V88 M53 35 V88" stroke="#E3D6BA" stroke-width="0.9" opacity="0.9"/>` +
+      `<path d="M44 66 H56" stroke="#5E3A22" stroke-width="2"/>` +
+      `<rect x="43" y="76" width="14" height="8" rx="2.5" fill="#4A2C18"/>` +
+      `<path d="M38 90 H62" stroke="#4A2C18" stroke-width="3" stroke-linecap="round"/>`
+    ) },
+    { id: 'cello', name: '첼로', cat: 'concert', svg: stickerSvg(
+      `<circle cx="50" cy="8" r="4.5" fill="none" stroke="#5E3A22" stroke-width="2.6"/>` +
+      `<rect x="47" y="11" width="6" height="12" rx="2" fill="#5E3A22"/>` +
+      `<path d="M50 23 C39 25 33 32 37 39 C40 44 40 46 37 51 C31 58 35 72 50 72 C65 72 69 58 63 51 C60 46 60 44 63 39 C67 32 61 25 50 23 Z" fill="#A9764B"/>` +
+      `<path d="M37 39 C44 41 56 41 63 39" stroke="#6E4A2C" stroke-width="1.8" fill="none"/>` +
+      `<path d="M43 44 C40 48 41 55 44 57 M57 44 C60 48 59 55 56 57" stroke="#2B1B14" stroke-width="1.8" fill="none" stroke-linecap="round"/>` +
+      `<path d="M48 25 V70 M50 25 V70 M52 25 V70" stroke="#FFF8EA" stroke-width="0.8" opacity="0.8"/>` +
+      `<path d="M42 57 H58" stroke="#6E4A2C" stroke-width="2"/>` +
+      `<rect x="44" y="61" width="12" height="4" rx="2" fill="#6E4A2C"/>` +
+      `<path d="M40 72 L60 72" stroke="#6E4A2C" stroke-width="3" stroke-linecap="round"/>` +
+      `<path d="M50 72 V90" stroke="#8F9BA6" stroke-width="3" stroke-linecap="round"/>` +
+      `<path d="M45 92 H55" stroke="#8F9BA6" stroke-width="3" stroke-linecap="round"/>`
+    ) },
+    { id: 'trumpet', name: '트럼펫', cat: 'concert', svg: stickerSvg(
+      `<path d="M18 46 H58 V56 H18 Z" fill="#C9A227"/>` +
+      `<path d="M58 46 L86 30 V70 L58 56 Z" fill="#E3BE4A"/>` +
+      `<ellipse cx="86" cy="50" rx="5" ry="20" fill="#C9A227"/>` +
+      `<ellipse cx="86" cy="50" rx="2.4" ry="14" fill="#8A6D12" opacity="0.55"/>` +
+      `<path d="M10 46 H18 V56 H10 Z" fill="#E3BE4A"/>` +
+      `<rect x="6" y="48" width="6" height="6" rx="2" fill="#C9A227"/>` +
+      `<g fill="#F2D06B" stroke="#8A6D12" stroke-width="1.6">` +
+      `<rect x="26" y="30" width="6" height="16" rx="2.5"/>` +
+      `<rect x="37" y="30" width="6" height="16" rx="2.5"/>` +
+      `<rect x="48" y="30" width="6" height="16" rx="2.5"/>` +
+      `</g>` +
+      `<g fill="#E3BE4A" stroke="#8A6D12" stroke-width="1.4">` +
+      `<circle cx="29" cy="28" r="3.4"/><circle cx="40" cy="28" r="3.4"/><circle cx="51" cy="28" r="3.4"/>` +
+      `</g>` +
+      `<path d="M22 52 H54" stroke="#8A6D12" stroke-width="1.8" opacity="0.6"/>` +
+      `<path d="M70 38 L74 42" stroke="#FFF8EA" stroke-width="2.4" stroke-linecap="round" opacity="0.8"/>`
+    ) },
+    { id: 'flute', name: '플루트', cat: 'concert', svg: stickerSvg(
+      `<g transform="rotate(-16 50 50)">` +
+      `<rect x="10" y="45" width="70" height="10" rx="5" fill="#D7DEE4" stroke="#8F9BA6" stroke-width="2"/>` +
+      `<rect x="68" y="44" width="18" height="12" rx="6" fill="#C8D2D9" stroke="#8F9BA6" stroke-width="2"/>` +
+      `<g fill="#FFFFFF" stroke="#8F9BA6" stroke-width="1.5">` +
+      `<circle cx="30" cy="50" r="3.2"/><circle cx="40" cy="50" r="3.2"/><circle cx="50" cy="50" r="3.2"/><circle cx="60" cy="50" r="3.2"/>` +
+      `</g>` +
+      `<rect x="14" y="42" width="5" height="4" rx="1.4" fill="#8F9BA6"/>` +
+      `<circle cx="86" cy="50" r="3" fill="#C8D2D9" stroke="#8F9BA6" stroke-width="1.6"/>` +
+      `</g>` +
+      `<path d="M30 20 L32 25 L37 26 L33 29.5 L34 34.5 L30 31.8 L26 34.5 L27 29.5 L23 26 L28 25 Z" fill="#F2D06B" opacity="0.9"/>`
+    ) },
+    { id: 'mic-stand', name: '스탠드 마이크', cat: 'concert', svg: stickerSvg(
+      `<path d="M50 12 C40 12 33 20 33 31 C33 42 41 49 50 49 C59 49 67 42 67 31 C67 20 60 12 50 12 Z" fill="#C8D2D9" stroke="#8F9BA6" stroke-width="2"/>` +
+      `<g stroke="#8F9BA6" stroke-width="1.4" opacity="0.9">` +
+      `<path d="M36 22 H64"/><path d="M34 30 H66"/><path d="M36 38 H64"/>` +
+      `</g>` +
+      `<path d="M39 20 C35 26 35 34 38 40" stroke="#FFFFFF" stroke-width="2.6" fill="none" stroke-linecap="round" opacity="0.85"/>` +
+      `<rect x="45" y="49" width="10" height="10" rx="3" fill="#0F1C33"/>` +
+      `<path d="M50 59 V83" stroke="#5E6672" stroke-width="4"/>` +
+      `<path d="M50 80 L30 88 M50 80 L70 88" stroke="#5E6672" stroke-width="3" stroke-linecap="round"/>` +
+      `<path d="M26 89 H74" stroke="#5E6672" stroke-width="4" stroke-linecap="round"/>`
+    ) },
+    { id: 'sheet-music', name: '오선지 악보', cat: 'concert', svg: stickerSvg(
+      `<rect x="16" y="12" width="68" height="76" rx="4" fill="#FFF8EA" stroke="#D8CBB0" stroke-width="2.5"/>` +
+      `<g stroke="#8F9BA6" stroke-width="1.3" opacity="0.85">` +
+      `<path d="M22 32 H78"/><path d="M22 38 H78"/><path d="M22 44 H78"/><path d="M22 50 H78"/>` +
+      `<path d="M22 56 H78"/><path d="M22 70 H78"/><path d="M22 76 H78"/><path d="M22 82 H78"/>` +
+      `</g>` +
+      `<ellipse cx="34" cy="50" rx="4.6" ry="3.4" fill="#1A1A1A" transform="rotate(-20 34 50)"/>` +
+      `<path d="M38 48.5 V34" stroke="#1A1A1A" stroke-width="2" stroke-linecap="round"/>` +
+      `<path d="M38 34 C42 36 44 39 43 42" stroke="#1A1A1A" stroke-width="2" fill="none" stroke-linecap="round"/>` +
+      `<ellipse cx="56" cy="44" rx="4.6" ry="3.4" fill="#1A1A1A" transform="rotate(-20 56 44)"/>` +
+      `<path d="M60 42.5 V28" stroke="#1A1A1A" stroke-width="2" stroke-linecap="round"/>` +
+      `<path d="M60 28 C64 30 66 33 65 36" stroke="#1A1A1A" stroke-width="2" fill="none" stroke-linecap="round"/>` +
+      `<ellipse cx="36" cy="76" rx="4.6" ry="3.4" fill="#7A1F2B" transform="rotate(-20 36 76)"/>` +
+      `<path d="M40 74.5 V60" stroke="#7A1F2B" stroke-width="2" stroke-linecap="round"/>` +
+      `<ellipse cx="58" cy="70" rx="4.6" ry="3.4" fill="#7A1F2B" transform="rotate(-20 58 70)"/>` +
+      `<path d="M62 68.5 V54 H66" stroke="#7A1F2B" stroke-width="2" fill="none" stroke-linecap="round"/>`
+    ) },
+    { id: 'treble-clef', name: '높은음자리표', cat: 'concert', svg: stickerSvg(
+      `<path d="M47 13 C40 13 36 21 39 29 C42 38 51 44 55 52 C59 61 58 71 51 76 C44 81 35 77 36 70 C37 63 46 61 52 66 C58 71 57 81 50 87 C44 92 36 94 30 90" fill="none" stroke="#1F5A3C" stroke-width="6.5" stroke-linecap="round"/>` +
+      `<circle cx="47" cy="13" r="3.4" fill="#1F5A3C"/>` +
+      `<path d="M41 52 C47 54 53 56 56 62" stroke="#2E7D54" stroke-width="2.4" fill="none" stroke-linecap="round" opacity="0.7"/>` +
+      `<circle cx="53" cy="74" r="2.6" fill="#C9A227"/>`
+    ) },
+    { id: 'baton', name: '지휘봉', cat: 'concert', svg: stickerSvg(
+      `<g transform="rotate(-28 50 50)">` +
+      `<rect x="16" y="47.5" width="60" height="5" rx="2.5" fill="#FFF8EA" stroke="#D8CBB0" stroke-width="1.6"/>` +
+      `<rect x="16" y="45" width="20" height="10" rx="5" fill="#8B5E3C"/>` +
+      `<path d="M21 45 V55 M26 45 V55 M31 45 V55" stroke="#6E4A2C" stroke-width="1.4"/>` +
+      `<circle cx="77" cy="50" r="2.6" fill="#C9A227"/>` +
+      `</g>` +
+      `<path d="M28 24 L29.6 28 L33.6 28.6 L30.6 31.4 L31.4 35.4 L28 33.2 L24.6 35.4 L25.4 31.4 L22.4 28.6 L26.4 28 Z" fill="#F2D06B" opacity="0.9"/>` +
+      `<circle cx="76" cy="24" r="2.4" fill="#C9A227"/><circle cx="70" cy="76" r="2" fill="#C9A227"/>`
+    ) },
+    { id: 'metronome', name: '메트로놈', cat: 'concert', svg: stickerSvg(
+      `<path d="M50 12 L74 82 H26 Z" fill="#8B5E3C"/>` +
+      `<path d="M50 12 L74 82 H50 Z" fill="#6E4A2C"/>` +
+      `<path d="M50 22 L66 76 H34 Z" fill="#FFF8EA"/>` +
+      `<g stroke="#C9A227" stroke-width="1.6" opacity="0.9">` +
+      `<path d="M40 40 H57"/><path d="M38 52 H60"/><path d="M36 64 H63"/>` +
+      `</g>` +
+      `<path d="M50 20 L62 62" stroke="#1A1A1A" stroke-width="2.6" stroke-linecap="round"/>` +
+      `<rect x="58" y="52" width="9" height="12" rx="2" fill="#C9A227" transform="rotate(20 62 58)"/>` +
+      `<rect x="24" y="82" width="52" height="8" rx="3" fill="#5E3A22"/>` +
+      `<rect x="42" y="90" width="16" height="4" rx="2" fill="#3F2717"/>`
+    ) },
+    { id: 'choir-ribbon', name: '합창 리본', cat: 'concert', svg: stickerSvg(
+      `<g fill="#1F5A3C"><ellipse cx="26" cy="46" rx="6" ry="4.4" transform="rotate(-20 26 46)"/><ellipse cx="49" cy="42" rx="6" ry="4.4" transform="rotate(-20 49 42)"/><ellipse cx="72" cy="46" rx="6" ry="4.4" transform="rotate(-20 72 46)"/></g>` +
+      `<g stroke="#1F5A3C" stroke-width="2.4" stroke-linecap="round"><path d="M31 44 V24"/><path d="M54 40 V20"/><path d="M77 44 V24"/></g>` +
+      `<path d="M27 24 H31 M50 20 H54 M73 24 H77" stroke="#1F5A3C" stroke-width="2.4" stroke-linecap="round"/>` +
+      `<path d="M50 52 L24 82 L40 78 L46 90 L50 62 Z" fill="#2E7D54"/>` +
+      `<path d="M50 52 L76 82 L60 78 L54 90 L50 62 Z" fill="#1F5A3C"/>` +
+      `<circle cx="50" cy="56" r="13" fill="#C9A227"/>` +
+      `<circle cx="50" cy="56" r="7" fill="#F2D06B"/>` +
+      `<circle cx="50" cy="56" r="2.4" fill="#7A1F2B"/>`
+    ) },
+    { id: 'concert-ticket', name: '음악회 티켓', cat: 'concert', svg: stickerSvg(
+      `<g transform="rotate(-7 50 50)">` +
+      `<rect x="8" y="32" width="84" height="38" rx="5" fill="#FFF8EA" stroke="#C9A227" stroke-width="2.5"/>` +
+      `<path d="M62 32 V70" stroke="#C9A227" stroke-width="2" stroke-dasharray="4 4"/>` +
+      `<text x="35" y="52" text-anchor="middle" font-family="${SANS}" font-size="14" font-weight="900" fill="#7A1F2B">음악회</text>` +
+      `<text x="35" y="62" text-anchor="middle" font-family="${SANS}" font-size="7.5" font-weight="700" fill="#8F9BA6">2026.12.24</text>` +
+      `<ellipse cx="72" cy="56" rx="4.4" ry="3.4" fill="#1F5A3C" transform="rotate(-20 72 56)"/>` +
+      `<ellipse cx="82" cy="52" rx="4.4" ry="3.4" fill="#1F5A3C" transform="rotate(-20 82 52)"/>` +
+      `<path d="M76 54 V38 M86 50 V34" stroke="#1F5A3C" stroke-width="2" stroke-linecap="round"/>` +
+      `<path d="M76 38 H86" stroke="#1F5A3C" stroke-width="2" stroke-linecap="round"/>` +
+      `</g>`
+    ) },
+
+    // ---------- 무도회·파티 12종 (v1.5.0) ----------
+    { id: 'masquerade-mask', name: '무도회 가면', cat: 'ball', svg: stickerSvg(
+      `<path d="M78 22 C86 8 95 6 95 14 C91 23 84 27 78 28 Z" fill="#C8393F"/>` +
+      `<path d="M76 27 C84 17 92 15 92 21 C88 29 82 32 76 32 Z" fill="#E8862E" opacity="0.85"/>` +
+      `<path fill="#7A1F2B" fill-rule="evenodd" d="M8 40 C8 26 26 19 50 23 C74 19 92 26 92 40 C92 49 76 68 50 68 C24 68 8 49 8 40 Z M23 41 C27 34 38 34 40 41 C38 48 27 48 23 41 Z M77 41 C73 34 62 34 60 41 C62 48 73 48 77 41 Z"/>` +
+      `<path d="M8 40 C8 26 26 19 50 23 C74 19 92 26 92 40" fill="none" stroke="#C9A227" stroke-width="3"/>` +
+      `<path d="M23 41 C27 34 38 34 40 41 C38 48 27 48 23 41 Z" fill="none" stroke="#C9A227" stroke-width="2"/>` +
+      `<path d="M77 41 C73 34 62 34 60 41 C62 48 73 48 77 41 Z" fill="none" stroke="#C9A227" stroke-width="2"/>` +
+      `<path d="M50 23 V30" stroke="#C9A227" stroke-width="2.2" stroke-linecap="round"/>` +
+      `<path d="M50 33 L52.4 38 L57.6 38.6 L53.8 42.2 L54.8 47.4 L50 44.6 L45.2 47.4 L46.2 42.2 L42.4 38.6 L47.6 38 Z" fill="#F2D06B"/>` +
+      `<path d="M50 61 C54 66 58 68 62 67" stroke="#C9A227" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.8"/>` +
+      `<circle cx="18" cy="34" r="2" fill="#C9A227"/><circle cx="84" cy="52" r="1.8" fill="#C9A227"/>`
+    ) },
+    { id: 'bow-tie', name: '나비넥타이', cat: 'ball', svg: stickerSvg(
+      `<path d="M48 50 C40 40 24 32 14 37 C9 39 9 61 14 63 C24 68 40 60 48 50 Z" fill="#7A1F2B"/>` +
+      `<path d="M52 50 C60 40 76 32 86 37 C91 39 91 61 86 63 C76 68 60 60 52 50 Z" fill="#7A1F2B"/>` +
+      `<path d="M14 40 C16 46 16 54 14 60 M86 40 C84 46 84 54 86 60" stroke="#C9A227" stroke-width="2.2" fill="none" stroke-linecap="round"/>` +
+      `<path d="M24 42 C30 46 36 48 44 50 M76 42 C70 46 64 48 56 50" stroke="#E3BE4A" stroke-width="2.4" fill="none" stroke-linecap="round" opacity="0.85"/>` +
+      `<rect x="44" y="41" width="12" height="18" rx="4" fill="#8E2A34"/>` +
+      `<path d="M45 44 H55" stroke="#C9A227" stroke-width="1.8" opacity="0.8"/>` +
+      `<path d="M45 56 H55" stroke="#C9A227" stroke-width="1.8" opacity="0.8"/>`
+    ) },
+    { id: 'top-hat', name: '실크햇', cat: 'ball', svg: stickerSvg(
+      `<ellipse cx="50" cy="66" rx="34" ry="9" fill="#1A1A1A"/>` +
+      `<path d="M30 66 V20 C30 14 70 14 70 20 V66 Z" fill="#232323"/>` +
+      `<path d="M30 46 H70 V58 H30 Z" fill="#7A1F2B"/>` +
+      `<path d="M30 46 H70" stroke="#C9A227" stroke-width="2"/>` +
+      `<path d="M36 24 C40 20 56 19 62 22" stroke="#3A3A3A" stroke-width="2.4" fill="none" stroke-linecap="round"/>` +
+      `<ellipse cx="50" cy="66" rx="34" ry="9" fill="none" stroke="#0F0F0F" stroke-width="1.6"/>` +
+      `<circle cx="62" cy="52" r="3" fill="#C9A227"/>`
+    ) },
+    { id: 'chandelier', name: '샹들리에', cat: 'ball', svg: stickerSvg(
+      `<path d="M50 6 V34" stroke="#C9A227" stroke-width="3"/>` +
+      `<path d="M50 34 C40 34 22 39 22 50 M50 34 C60 34 78 39 78 50" stroke="#C9A227" stroke-width="3" fill="none"/>` +
+      `<circle cx="50" cy="34" r="4.5" fill="#F2D06B" stroke="#C9A227" stroke-width="1.6"/>` +
+      `<path d="M14 50 H30 L26 58 H18 Z" fill="#C9A227"/>` +
+      `<path d="M70 50 H86 L82 58 H74 Z" fill="#C9A227"/>` +
+      `<rect x="18" y="38" width="8" height="12" rx="3" fill="#FFF8EA" stroke="#E3D6BA" stroke-width="1.6"/>` +
+      `<rect x="74" y="38" width="8" height="12" rx="3" fill="#FFF8EA" stroke="#E3D6BA" stroke-width="1.6"/>` +
+      `<path d="M22 30 C25 34 25 37 22 38 C19 37 19 34 22 30 Z" fill="#E8862E"/>` +
+      `<path d="M78 30 C81 34 81 37 78 38 C75 37 75 34 78 30 Z" fill="#E8862E"/>` +
+      `<path d="M50 42 L55 52 L50 64 L45 52 Z" fill="#BFE3F0" stroke="#8FB9C9" stroke-width="1.4"/>` +
+      `<path d="M32 60 L35 66 L32 72 L29 66 Z" fill="#DCEBF2" stroke="#8FB9C9" stroke-width="1.2"/>` +
+      `<path d="M68 60 L71 66 L68 72 L65 66 Z" fill="#DCEBF2" stroke="#8FB9C9" stroke-width="1.2"/>`
+    ) },
+    { id: 'mirror-ball', name: '미러볼', cat: 'ball', svg: stickerSvg(
+      `<path d="M50 4 V13" stroke="#8F9BA6" stroke-width="2.5" stroke-linecap="round"/>` +
+      `<circle cx="50" cy="54" r="33" fill="#C8D2D9" stroke="#8F9BA6" stroke-width="2.5"/>` +
+      `<g stroke="#8F9BA6" stroke-width="0.9" opacity="0.75">` +
+      `<path d="M17 54 H83"/><path d="M50 21 V87"/><path d="M28 30 L72 78"/><path d="M72 30 L28 78"/>` +
+      `<path d="M22 38 H78"/><path d="M22 70 H78"/>` +
+      `</g>` +
+      `<g fill="#FFFFFF" opacity="0.9">` +
+      `<path d="M50 24 L60 30 L55 38 L45 34 Z"/><path d="M30 44 L40 38 L44 46 L34 52 Z"/>` +
+      `<path d="M58 48 L68 44 L70 52 L60 56 Z"/><path d="M36 62 L46 58 L48 66 L38 70 Z"/>` +
+      `</g>` +
+      `<g fill="#F2D06B">` +
+      `<path d="M86 22 L87.6 26 L91.6 26.6 L88.6 29.4 L89.4 33.4 L86 31.2 L82.6 33.4 L83.4 29.4 L80.4 26.6 L84.4 26 Z"/>` +
+      `<path d="M12 40 L13.2 43 L16.2 43.4 L14 45.6 L14.6 48.6 L12 47 L9.4 48.6 L10 45.6 L7.8 43.4 L10.8 43 Z"/>` +
+      `</g>` +
+      `<circle cx="80" cy="74" r="2.4" fill="#C9A227"/><circle cx="20" cy="70" r="2" fill="#C9A227"/>`
+    ) },
+    { id: 'champagne', name: '샴페인 잔', cat: 'ball', svg: stickerSvg(
+      `<path d="M34 14 H66 V34 C66 46 58 53 50 53 C42 53 34 46 34 34 Z" fill="#EAF4FA" stroke="#8F9BA6" stroke-width="2"/>` +
+      `<path d="M39 26 H61 V34 C61 42 56 47 50 47 C44 47 39 42 39 34 Z" fill="#F2D06B" opacity="0.6"/>` +
+      `<path d="M50 53 V74" stroke="#8F9BA6" stroke-width="2.6"/>` +
+      `<ellipse cx="50" cy="78" rx="16" ry="5" fill="#C8D2D9" stroke="#8F9BA6" stroke-width="2"/>` +
+      `<g fill="#FFFFFF" opacity="0.85"><circle cx="45" cy="38" r="2"/><circle cx="54" cy="33" r="1.6"/><circle cx="48" cy="28" r="1.4"/><circle cx="57" cy="41" r="1.8"/></g>` +
+      `<g fill="#F2D06B"><path d="M50 4 L51.6 8 L55.6 8.6 L52.6 11.4 L53.4 15.4 L50 13.2 L46.6 15.4 L47.4 11.4 L44.4 8.6 L48.4 8 Z"/>` +
+      `<path d="M70 16 L71 19 L74 19.4 L71.8 21.4 L72.4 24.4 L70 22.8 L67.6 24.4 L68.2 21.4 L66 19.4 L69 19 Z"/></g>` +
+      `<circle cx="28" cy="24" r="2" fill="#C9A227"/>`
+    ) },
+    { id: 'party-popper', name: '파티 폭죽', cat: 'ball', svg: stickerSvg(
+      `<path d="M20 86 L38 44 L58 64 Z" fill="#4A2E5E"/>` +
+      `<path d="M24 76 L52 62" stroke="#C9A227" stroke-width="3.4"/>` +
+      `<path d="M28 66 L46 78" stroke="#F2D06B" stroke-width="2.4" opacity="0.9"/>` +
+      `<path d="M38 44 L58 64" stroke="#2B1B14" stroke-width="2.4"/>` +
+      `<path d="M42 40 C56 26 72 20 92 22" stroke="#C9A227" stroke-width="2.4" stroke-dasharray="3 5" fill="none"/>` +
+      `<g>` +
+      `<rect x="58" y="20" width="7" height="4" rx="1.4" fill="#C8393F" transform="rotate(-24 61 22)"/>` +
+      `<rect x="74" y="30" width="7" height="4" rx="1.4" fill="#7FB6E0" transform="rotate(18 77 32)"/>` +
+      `<rect x="48" y="30" width="7" height="4" rx="1.4" fill="#2E7D54" transform="rotate(-40 51 32)"/>` +
+      `<rect x="86" y="42" width="6" height="3.6" rx="1.2" fill="#F2D06B" transform="rotate(30 89 44)"/>` +
+      `<circle cx="68" cy="16" r="2.2" fill="#F2D06B"/><circle cx="88" cy="30" r="2" fill="#C8393F"/>` +
+      `<circle cx="60" cy="38" r="1.8" fill="#7A1F2B"/><circle cx="82" cy="16" r="1.6" fill="#7FB6E0"/>` +
+      `</g>`
+    ) },
+    { id: 'pearl-ribbon', name: '진주 리본', cat: 'ball', svg: stickerSvg(
+      `<path d="M18 82 C34 72 28 54 44 45 C58 37 60 26 52 17" stroke="#F4A6B8" stroke-width="10" fill="none" stroke-linecap="round"/>` +
+      `<path d="M18 82 C34 72 28 54 44 45 C58 37 60 26 52 17" stroke="#FFFFFF" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.55"/>` +
+      `<g fill="#FFFFFF" stroke="#E3D6BA" stroke-width="1.6">` +
+      `<circle cx="20" cy="80" r="4.2"/><circle cx="27" cy="67" r="3.8"/><circle cx="36" cy="55" r="3.6"/>` +
+      `<circle cx="46" cy="44" r="3.8"/><circle cx="53" cy="33" r="3.4"/><circle cx="53" cy="21" r="4"/>` +
+      `</g>` +
+      `<path d="M52 17 C46 12 40 14 41 19 C42 25 48 26 52 21 Z" fill="#F4A6B8" stroke="#D57A8C" stroke-width="1.6"/>` +
+      `<path d="M54 19 C60 13 66 15 65 21 C64 27 58 27 54 22 Z" fill="#F4A6B8" stroke="#D57A8C" stroke-width="1.6"/>`
+    ) },
+    { id: 'glitter-crown', name: '반짝이 왕관', cat: 'ball', svg: stickerSvg(
+      `<path d="M20 62 L28 38 L36 62 Z" fill="#E4EBF0" stroke="#8F9BA6" stroke-width="1.6"/>` +
+      `<path d="M36 62 L50 22 L64 62 Z" fill="#F2F6F9" stroke="#8F9BA6" stroke-width="1.6"/>` +
+      `<path d="M64 62 L72 38 L80 62 Z" fill="#E4EBF0" stroke="#8F9BA6" stroke-width="1.6"/>` +
+      `<path d="M12 76 H88 L82 60 H18 Z" fill="#D7DEE4" stroke="#8F9BA6" stroke-width="1.8"/>` +
+      `<path d="M14 72 H86" stroke="#FFFFFF" stroke-width="1.6" opacity="0.9"/>` +
+      `<circle cx="28" cy="36" r="3.2" fill="#F2D06B" stroke="#C9A227" stroke-width="1.2"/>` +
+      `<circle cx="72" cy="36" r="3.2" fill="#F2D06B" stroke="#C9A227" stroke-width="1.2"/>` +
+      `<path d="M50 12 L52.6 18.4 L59.4 19.2 L54.4 23.8 L55.8 30.4 L50 27 L44.2 30.4 L45.6 23.8 L40.6 19.2 L47.4 18.4 Z" fill="#F2D06B" stroke="#C9A227" stroke-width="1.2"/>` +
+      `<circle cx="30" cy="68" r="3" fill="#7FB6E0"/><circle cx="50" cy="68" r="3.4" fill="#C9A227"/><circle cx="70" cy="68" r="3" fill="#7FB6E0"/>` +
+      `<path d="M82 20 L83.6 24 L87.6 24.6 L84.6 27.4 L85.4 31.4 L82 29.2 L78.6 31.4 L79.4 27.4 L76.4 24.6 L80.4 24 Z" fill="#F2D06B"/>` +
+      `<path d="M16 26 L17.2 29 L20.2 29.4 L18 31.6 L18.6 34.6 L16 33 L13.4 34.6 L14 31.6 L11.8 29.4 L14.8 29 Z" fill="#C9A227"/>`
+    ) },
+    { id: 'dress-shoe', name: '구두', cat: 'ball', svg: stickerSvg(
+      `<ellipse cx="66" cy="47" rx="12" ry="5.5" fill="#2B0F14" transform="rotate(40 66 47)"/>` +
+      `<path d="M10 84 C10 75 16 68 26 64 C40 58 52 50 60 38 C63 33 69 33 71 39 C76 52 82 61 86 67 L70 70 C56 72 38 78 26 84 Z" fill="#7A1F2B"/>` +
+      `<path d="M60 38 C63 33 69 33 71 39 C74 46 77 52 80 57" fill="none" stroke="#C9A227" stroke-width="2" opacity="0.8"/>` +
+      `<path d="M10 84 C24 79 42 74 58 71 L72 69" stroke="#4A0F18" stroke-width="3.6" fill="none" stroke-linecap="round"/>` +
+      `<path d="M70 70 L74 94 H66 L64 70 Z" fill="#4A0F18"/>` +
+      `<path d="M14 78 C20 73 26 68 34 63" fill="none" stroke="#8E2A34" stroke-width="1.6" opacity="0.7"/>` +
+      `<path d="M34 62 C27 57 18 58 18 64 C18 70 28 70 34 65 Z" fill="#C9A227"/>` +
+      `<path d="M36 63 C42 58 50 60 48 66 C46 72 38 71 36 66 Z" fill="#E3BE4A"/>` +
+      `<circle cx="35" cy="64" r="2.6" fill="#F2D06B"/>`
+    ) },
+    { id: 'dance-star', name: '댄스 별빛', cat: 'ball', svg: stickerSvg(
+      `<path d="M46 10 L56 33 L80 35 L62 51 L68 75 L46 63 L24 75 L30 51 L12 35 L36 33 Z" fill="#F2D06B" stroke="#C9A227" stroke-width="2.4"/>` +
+      `<path d="M46 22 L51 36 L66 37 L55 47 L58 62 L46 55 L34 62 L37 47 L26 37 L41 36 Z" fill="#FFF8EA" opacity="0.55"/>` +
+      `<path d="M8 86 C22 80 30 72 34 62" stroke="#C9A227" stroke-width="2.4" stroke-dasharray="3 4" fill="none" stroke-linecap="round"/>` +
+      `<path d="M92 86 C78 80 70 72 66 62" stroke="#C9A227" stroke-width="2.4" stroke-dasharray="3 4" fill="none" stroke-linecap="round"/>` +
+      `<path d="M84 18 L85.6 22 L89.6 22.6 L86.6 25.4 L87.4 29.4 L84 27.2 L80.6 29.4 L81.4 25.4 L78.4 22.6 L82.4 22 Z" fill="#C9A227"/>` +
+      `<circle cx="16" cy="22" r="2.4" fill="#C9A227"/><circle cx="90" cy="52" r="2" fill="#C9A227"/>`
+    ) },
+    { id: 'badge-2026', name: '2026 파티 배지', cat: 'ball', svg: stickerSvg(
+      `<circle cx="50" cy="50" r="38" fill="#1B2A4A"/>` +
+      `<circle cx="50" cy="50" r="32" fill="none" stroke="#C9A227" stroke-width="2" stroke-dasharray="5 4"/>` +
+      `<text x="50" y="59" text-anchor="middle" font-family="${SANS}" font-size="23" font-weight="900" fill="#F2D06B">2026</text>` +
+      `<path d="M50 14 L51.8 18 L56 18.6 L52.8 21.6 L53.6 25.8 L50 23.4 L46.4 25.8 L47.2 21.6 L44 18.6 L48.2 18 Z" fill="#F2D06B"/>` +
+      `<circle cx="24" cy="34" r="2.6" fill="#C9A227"/><circle cx="78" cy="62" r="2.6" fill="#C9A227"/>` +
+      `<circle cx="30" cy="70" r="2" fill="#F2D06B"/><circle cx="72" cy="28" r="2" fill="#F2D06B"/>`
+    ) },
+
+    // ===================== 귀여운 장식 14종 (기존 유지) =====================
     { id: 'baby-bear', name: '아기 곰', cat: 'cute', svg: stickerSvg(
       `<circle cx="24" cy="28" r="11" fill="#A9764B"/><circle cx="76" cy="28" r="11" fill="#A9764B"/>` +
       `<circle cx="24" cy="28" r="6" fill="#F2D8B8"/><circle cx="76" cy="28" r="6" fill="#F2D8B8"/>` +
@@ -2339,6 +2908,8 @@ button:focus-visible {
   var resultLoading = $('result-loading');
   var toastEl = $('toast');
   var printImg = $('print-img');
+  var printerAppHint = $('printer-app-hint');
+  var printHint = $('print-hint');
 
   var btnSound = $('btn-sound');
   var btnSoundLabel = $('btn-sound-label');
@@ -2373,11 +2944,14 @@ button:focus-visible {
     stickerCat: 'xmas',
     stickerSeq: 0,
     resultUrl: null,
+    resultDataUrl: null,       // 인쇄 시트(#print-img)에 미리 넣어 둔 최종 1200×1800 dataURL
     resultBlob: null,
     resultFile: null,
     resultFilename: null,
     resultCanvas: null,
     resultReady: false,
+    printReady: false,         // #print-img 디코딩 완료 여부
+    printBlocked: false,       // 인쇄가 막힌 환경(인앱 브라우저 등)으로 확인된 경우
     shareSupported: false,
     wakeLock: null
   };
@@ -2442,7 +3016,7 @@ button:focus-visible {
   //   iOS/iPadOS 사파리는 첫 사용자 제스처 없이는 소리를 낼 수 없습니다.
   //   '시작하기' 버튼의 직접 클릭 핸들러 안에서 동기적으로 AudioContext.resume() + play()를 호출합니다.
   // -------------------------------------------------------------------------
-  var MUTE_KEY = 'photobooth.v14.muted';
+  var MUTE_KEY = 'photobooth.v15.muted';
 
   var audio = {
     ctx: null,
@@ -4474,19 +5048,62 @@ button:focus-visible {
     }
   }
 
+  // -------------------------------------------------------------------------
+  // 인쇄 시트 준비 — STEP 6 진입 시 #print-img 에 최종 1200×1800 dataURL 을 미리 할당하고
+  // decode() 까지 끝내 둡니다. (iOS Safari가 window.print() 시점에 이미지를 새로 디코딩하지 않도록)
+  // -------------------------------------------------------------------------
+  function preparePrintSheet() {
+    state.printReady = false;
+    if (!printImg) { return; }
+    var url = state.resultDataUrl;
+    if (!url && state.resultCanvas) {
+      try {
+        url = state.resultCanvas.toDataURL('image/png');
+        state.resultDataUrl = url;
+      } catch (e) { url = ''; }
+    }
+    if (!url) { url = state.resultUrl || ''; }
+    if (!url) { printImg.removeAttribute('src'); return; }
+    if (printImg.getAttribute('src') !== url) { printImg.src = url; }
+  }
+
+  function waitForPrintSheet() {
+    if (!printImg || !printImg.getAttribute('src')) { return Promise.resolve(false); }
+    var mark = function () {
+      state.printReady = !!(printImg.complete && printImg.naturalWidth === FRAME.width);
+      return state.printReady;
+    };
+    if (mark()) { return Promise.resolve(true); }
+    if (typeof printImg.decode === 'function') {
+      return printImg.decode().then(mark, function () {
+        return waitForImage(printImg).then(mark);
+      });
+    }
+    return waitForImage(printImg).then(mark);
+  }
+
+  var SHARE_HINT_TEXT = '공유 시트에서 ‘이미지 저장’을 고르면 사진 앱에 저장되고, 교회 프린터는 ‘Print Utility’ 앱을 골라 인쇄해요.';
+  var DOWNLOAD_HINT_TEXT = 'PNG 파일(1200×1800)로 내려받아요. 사진 앱에는 결과 사진을 길게 눌러 ‘사진에 추가’를 고르세요.';
+  var PRINT_HINT_SHARE = 'AirPrint가 안 되는 프린터면 위 ‘저장 / 프린터 앱으로 보내기’에서 Print Utility 앱을 선택해 주세요.';
+  var PRINT_HINT_DOWNLOAD = 'AirPrint가 안 되는 프린터는 내려받은 PNG 파일을 Print Utility 앱으로 인쇄해 주세요.';
+
   function setupResultActions() {
     state.shareSupported = detectShareSupport(state.resultFile);
+    // 공유 시트가 없는 브라우저에서는 프린터 앱 안내를 숨기고 문구를 다운로드 기준으로 바꿉니다.
+    if (printerAppHint) { printerAppHint.hidden = !state.shareSupported; }
+    if (printHint) { printHint.textContent = state.shareSupported ? PRINT_HINT_SHARE : PRINT_HINT_DOWNLOAD; }
     if (state.shareSupported) {
-      btnSave.textContent = '사진 저장 · 공유';
+      // 교회 복합기(FUJIFILM ApeosPort C3070)는 AirPrint가 아니라 Print Utility 앱으로 넘겨야 인쇄됩니다.
+      btnSave.textContent = '저장 / 프린터 앱으로 보내기';
       btnSave.dataset.mode = 'share';
       btnDownload.hidden = false;
       btnDownload.textContent = '파일로 내려받기';
-      saveHint.textContent = '공유 시트에서 ‘이미지 저장’을 고르면 사진 앱에 저장되고, 가까운 기기로 에어드롭할 수 있어요.';
+      saveHint.textContent = SHARE_HINT_TEXT;
     } else {
       btnSave.textContent = '사진 다운로드';
       btnSave.dataset.mode = 'download';
       btnDownload.hidden = true;
-      saveHint.textContent = 'PNG 파일(1200×1800)로 내려받아요. 사진 앱에는 결과 사진을 길게 눌러 ‘사진에 추가’를 고르세요.';
+      saveHint.textContent = DOWNLOAD_HINT_TEXT;
     }
     btnSave.disabled = false;
     btnDownload.disabled = false;
@@ -4495,17 +5112,19 @@ button:focus-visible {
 
   function enterFinishScreen() {
     finishImg.src = state.resultUrl;
-    printImg.src = state.resultUrl;
+    preparePrintSheet();      // ★ 인쇄 시트에 최종 dataURL 미리 할당 (인쇄 버튼 클릭 시 동기 window.print()만 남게)
     state.resultReady = false;
     saveHint.textContent = '';
     showScreen('finish');
     setFinishLoading(false);
     layoutFinishImage();
     window.requestAnimationFrame(layoutFinishImage);
+    var printReady = waitForPrintSheet();
     return waitForImage(finishImg).then(function () {
       state.resultReady = true;
       setupResultActions();
       layoutFinishImage();
+      return printReady;
     });
   }
 
@@ -4540,6 +5159,11 @@ button:focus-visible {
       return canvasToPngBlob(canvas).then(function (blob) {
         if (token !== finishToken || session !== state.session) { return; }
         if (!blob) { throw new Error('result blob unavailable'); }
+        try {
+          state.resultDataUrl = canvas.toDataURL('image/png');   // 인쇄 시트용 (STEP 6 진입 시 #print-img 로)
+        } catch (e) {
+          state.resultDataUrl = null;
+        }
         state.resultBlob = blob;
         state.resultFilename = 'photobooth_' + formatStamp(new Date()) + '.png';
         try {
@@ -4603,9 +5227,101 @@ button:focus-visible {
     }
   }
 
+  // -------------------------------------------------------------------------
+  // 4×6 인쇄 — iOS Safari 대응 (v1.5.0)
+  //  ① 클릭 핸들러 안에서 await/setTimeout 없이 **동기적으로** window.print() 를 호출합니다.
+  //     (#print-img 에는 STEP 6 진입 시 최종 1200×1800 dataURL이 이미 들어가 있고 디코딩도 끝나 있음)
+  //  ② 인쇄가 막히는 환경(인앱 브라우저 등)이라면 같은 제스처 안에서 공유 시트(‘프린트’ 메뉴)로 우회하거나
+  //     안내 토스트를 띄워 막히지 않게 합니다.
+  //  ③ 교회 프린터(C3070)는 AirPrint가 아니라서 Print Utility 앱으로 보내야 함을 함께 안내합니다.
+  // -------------------------------------------------------------------------
+  var printEvidence = { attempted: 0, opened: false, failures: 0, at: 0 };
+
+  function markPrintOpened() {
+    printEvidence.opened = true;
+    printEvidence.failures = 0;
+    state.printBlocked = false;
+  }
+
+  function watchPrintEvents() {
+    window.addEventListener('beforeprint', markPrintOpened);
+    window.addEventListener('afterprint', markPrintOpened);
+    if (window.matchMedia) {
+      try {
+        var mq = window.matchMedia('print');
+        var onMq = function (ev) { if (ev && ev.matches) { markPrintOpened(); } };
+        if (mq.addEventListener) { mq.addEventListener('change', onMq); }
+        else if (mq.addListener) { mq.addListener(onMq); }
+      } catch (e) { /* 미지원 브라우저는 beforeprint 기록만 사용 */ }
+    }
+  }
+
+  function showPrintFallbackHint() {
+    showToast('인쇄 창이 보이지 않으면 ‘저장 / 프린터 앱으로 보내기’ → Print Utility 앱을 이용해 주세요.', 4600);
+  }
+
+  // 같은 제스처 안에서 호출해야 iOS가 공유 시트를 열어 줍니다.
+  function shareForPrint() {
+    if (state.resultFile && navigator.share) {
+      try {
+        var p = navigator.share({
+          files: [state.resultFile],
+          title: '좋은나무교회 2026 성탄 포토부스',
+          text: '2026.12.24 좋은나무교회 성탄 행사 포토부스'
+        });
+        if (p && typeof p.catch === 'function') {
+          p.catch(function (err) {
+            if (err && err.name === 'AbortError') { return; }
+            showPrintFallbackHint();
+          });
+        }
+        return;
+      } catch (e) { /* 아래 토스트 안내 */ }
+    }
+    showPrintFallbackHint();
+  }
+
   function printResult() {
-    if (!state.resultUrl) { return; }
-    try { window.print(); } catch (e) { showToast('인쇄 창을 열지 못했어요.'); }
+    if (!state.resultUrl && !state.resultDataUrl) { return; }
+    if (!state.printReady) { preparePrintSheet(); }
+
+    if (typeof window.print !== 'function') {
+      state.printBlocked = true;
+      shareForPrint();
+      return;
+    }
+    // 이미 이 기기에서 인쇄가 막힌 것으로 확인된 경우 → 공유 시트로 바로 우회
+    if (state.printBlocked) {
+      shareForPrint();
+      return;
+    }
+
+    printEvidence.attempted += 1;
+    printEvidence.opened = false;
+    printEvidence.at = Date.now();
+
+    var threw = false;
+    try {
+      window.print();       // ★ 동기 호출 — 앞뒤에 await/setTimeout 을 두지 않습니다.
+    } catch (e) {
+      threw = true;
+    }
+
+    if (threw) {
+      state.printBlocked = true;
+      if (state.resultFile && navigator.share) { shareForPrint(); }
+      else { showPrintFallbackHint(); }
+      return;
+    }
+
+    // 인쇄 시트가 실제로 열렸는지(beforeprint · print 미디어쿼리)를 확인해 다음 탭부터 우회합니다.
+    window.setTimeout(function () {
+      if (state.screen !== 'finish' || printEvidence.opened) { return; }
+      // 인쇄 시트가 열리지 않았으므로 다음 탭부터는 공유 시트(‘프린트’ 메뉴)로 바로 우회합니다.
+      printEvidence.failures += 1;
+      showPrintFallbackHint();
+      state.printBlocked = true;
+    }, 1200);
   }
 
   // -------------------------------------------------------------------------
@@ -4625,10 +5341,16 @@ button:focus-visible {
     state.finalOrder = [];
     state.selectDeadline = 0;
     state.resultCanvas = null;
+    state.resultDataUrl = null;
     state.resultBlob = null;
     state.resultFile = null;
     state.resultFilename = null;
     state.resultReady = false;
+    state.printReady = false;
+    state.printBlocked = false;
+    printEvidence.attempted = 0;
+    printEvidence.opened = false;
+    printEvidence.failures = 0;
     state.rendering = false;
     state.frameId = CFG.DEFAULT_FRAME_ID;
     state.filterId = CFG.DEFAULT_FILTER_ID;
@@ -4662,7 +5384,9 @@ button:focus-visible {
     if (filterPreviewFrame) { filterPreviewFrame.style.width = ''; filterPreviewFrame.style.height = ''; }
     if (stickerPreviewFrame) { stickerPreviewFrame.style.width = ''; stickerPreviewFrame.style.height = ''; }
     if (saveHint) { saveHint.textContent = ''; }
-    if (btnSave) { btnSave.disabled = true; btnSave.textContent = '사진 저장 · 공유'; btnSave.dataset.mode = ''; }
+    if (printerAppHint) { printerAppHint.hidden = false; }
+    if (printHint) { printHint.textContent = PRINT_HINT_SHARE; }
+    if (btnSave) { btnSave.disabled = true; btnSave.textContent = '저장 / 프린터 앱으로 보내기'; btnSave.dataset.mode = ''; }
     if (btnDownload) { btnDownload.disabled = true; btnDownload.hidden = true; }
     if (btnPrint) { btnPrint.disabled = true; }
     if (resultLoading) { resultLoading.hidden = true; }
@@ -4792,6 +5516,9 @@ button:focus-visible {
 
     if (btnSound) { btnSound.addEventListener('click', toggleSound); }
 
+    // 인쇄가 실제로 열렸는지 판정할 수 있도록 beforeprint / afterprint / print 미디어쿼리를 미리 감시합니다.
+    watchPrintEvents();
+
     window.addEventListener('resize', onViewportChange);
     window.addEventListener('orientationchange', function () {
       window.setTimeout(onViewportChange, 260);
@@ -4866,11 +5593,50 @@ button:focus-visible {
         stickers: state.stickers.map(function (s) {
           return { uid: s.uid, stickerId: s.stickerId, x: Math.round(s.x), y: Math.round(s.y), size: Math.round(s.size), rot: s.rot };
         }),
+        stickerCat: state.stickerCat,
         resultReady: state.resultReady,
         resultSize: state.resultCanvas ? [state.resultCanvas.width, state.resultCanvas.height] : null,
         frames: CFG.FRAMES.length,
         filterCount: FILTERS.length,
-        stickerCount: STICKERS.length
+        stickerCount: STICKERS.length,
+        printReady: state.printReady,
+        printBlocked: state.printBlocked,
+        printAttempts: printEvidence.attempted,
+        printOpened: printEvidence.opened
+      };
+    },
+    stickerIds: function () {
+      return STICKERS.map(function (s) { return s.id; });
+    },
+    stickerNames: function () {
+      return STICKERS.map(function (s) { return s.name; });
+    },
+    stickerCategories: function () {
+      return STICKER_CATEGORIES.map(function (c) {
+        return { id: c.id, name: c.name, count: STICKERS.filter(function (s) { return s.cat === c.id; }).length };
+      });
+    },
+    stickerSvgs: function () {
+      return STICKERS.map(function (s) { return { id: s.id, cat: s.cat, svg: s.svg }; });
+    },
+    stickerUrl: function (id) {
+      return getStickerUrl(id);
+    },
+    setStickerCategory: function (cat) {
+      setStickerCategory(cat);
+      return state.stickerCat;
+    },
+    print: function () {
+      return {
+        ready: state.printReady,
+        blocked: state.printBlocked,
+        attempts: printEvidence.attempted,
+        opened: printEvidence.opened,
+        failures: printEvidence.failures,
+        imgSrcPrefix: printImg ? String(printImg.getAttribute('src') || '').slice(0, 22) : null,
+        imgNatural: printImg ? [printImg.naturalWidth, printImg.naturalHeight] : null,
+        imgComplete: printImg ? printImg.complete : null,
+        dataUrlLength: state.resultDataUrl ? state.resultDataUrl.length : 0
       };
     },
     frameIds: function () {
