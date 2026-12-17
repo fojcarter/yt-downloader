@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<!-- 좋은나무교회 2026-12-24 성탄 행사 포토부스 v1.1 — 자체 완결형 단일 HTML (외부 스크립트/API/폰트 없음)
-     필요 파일: photobooth-index.html + ./assets/frame-white.png · frame-green.png · frame-burgundy.png -->
+<!-- 좋은나무교회 2026-12-24 성탄 행사 포토부스 v1.2 — 자체 완결형 단일 HTML (외부 스크립트/API/폰트 없음)
+     필요 파일: photobooth-index.html + ./assets/frame-white.png · frame-green.png · frame-burgundy.png · bgm.mp3 -->
 <html lang="ko">
 <head>
   <meta charset="utf-8">
@@ -14,9 +14,11 @@
   <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAxMDAgMTAwJz48cmVjdCB3aWR0aD0nMTAwJyBoZWlnaHQ9JzEwMCcgcng9JzIyJyBmaWxsPScjRkZGOEVBJy8+PHBvbHlnb24gZmlsbD0nI0M5QTIyNycgcG9pbnRzPSc1MCwxMiA2MS44LDQ0LjIgOTYsNDQuMiA2OC40LDY0LjYgNzkuNCw5OCA1MCw3Ny44IDIwLjYsOTggMzEuNiw2NC42IDQsNDQuMiAzOC4yLDQ0LjInLz48L3N2Zz4=">
   <style>
 /* ==========================================================================
-   좋은나무교회 2026 성탄 포토부스 — v1.1 화면 스타일
+   좋은나무교회 2026 성탄 포토부스 — v1.2 화면 스타일
    아이패드 사파리(세로·가로) 우선. 외부 리소스 없음.
    v1.1: 결과 화면에 색감 필터 8종 · 프레임 3종 선택 칩 추가
+   v1.2: 결과 화면 스크롤 0(사진이 남는 높이에 맞춰 줄어듦) · 프레임 칩에 실제
+         프레임 미리보기 · 섹션 제목/선택 체크 강화 · 소리(음소거) 버튼 추가
    ========================================================================== */
 
 :root {
@@ -319,6 +321,26 @@ button:focus-visible {
   overflow: hidden;
 }
 
+/* v1.2: 촬영 화면 — 실제 사진창 비율(542:723 = 3:4) 그대로 보이는 뷰파인더.
+   화면 전체를 채우며 크롭하면 확대돼 보이므로, 3:4 무대를 화면 가운데에 두고
+   그 안에서만 cover 크롭합니다(미리보기 = 저장 사진). */
+.camera-stage {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(100%, calc(100vh * 0.75));
+  height: min(100%, calc(100vw * 1.3334));
+  background: #0E1713;
+  overflow: hidden;
+}
+
+@supports (height: 100dvh) {
+  .camera-stage {
+    width: min(100%, calc(100dvh * 0.75));
+    height: min(100%, calc(100vw * 1.3334));
+  }
+}
+
 #camera-video {
   position: absolute;
   inset: 0;
@@ -420,6 +442,57 @@ button:focus-visible {
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
 }
 
+/* v1.2: 화각(줌) 3단계 — 촬영 대기 중에만 바꿀 수 있습니다 */
+.shot-bar {
+  position: absolute;
+  left: 50%;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  z-index: 8;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 999px;
+  background: rgba(14, 23, 19, 0.62);
+  border: 1.5px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.3);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transition: opacity 0.2s ease;
+}
+
+.shot-bar.locked {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.shot-btn {
+  min-width: 84px;
+  min-height: 52px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 2px solid transparent;
+  color: #FFFFFF;
+  font-size: clamp(15px, 1.8vw, 17px);
+  font-weight: 800;
+  line-height: 1.1;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.shot-btn[aria-pressed="true"] {
+  background: #FFFFFF;
+  border-color: var(--gold);
+  color: var(--green);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+}
+
+.shot-btn:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
 @keyframes tapPulse {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.045); }
@@ -517,6 +590,8 @@ button:focus-visible {
   width: 100%;
   max-width: 980px;
   margin: 0 auto;
+  /* v1.2: 오른쪽 위 고정 소리 버튼 자리를 비워 둡니다 */
+  padding-right: clamp(104px, 12vw, 116px);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -719,54 +794,73 @@ button:focus-visible {
 #screen-result {
   align-items: stretch;
   justify-content: center;
-  padding: max(14px, env(safe-area-inset-top)) clamp(14px, 3vw, 36px) max(16px, env(safe-area-inset-bottom));
+  padding: max(10px, env(safe-area-inset-top)) clamp(12px, 2.4vw, 32px) max(10px, env(safe-area-inset-bottom));
   background: var(--cream);
-  overflow: auto;
+  /* v1.2: 스크롤 없이 한 화면 — 프레임·색감 영역이 항상 보입니다.
+     남는 높이는 사진이 차지하고, 모자라면 사진만 줄어듭니다. */
+  overflow: hidden;
 }
 
 .result-wrap {
   width: 100%;
-  max-width: 1120px;
+  max-width: 1140px;
+  height: 100%;
   margin: auto;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
+  gap: 8px;
+  min-height: 0;
 }
 
 .result-preview {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  min-width: 0;
+  gap: 4px;
 }
 
 .result-preview h2 {
   margin: 0;
-  font-size: clamp(22px, 2.9vw, 32px);
+  font-size: clamp(20px, 2.5vw, 30px);
   font-weight: 800;
+  line-height: 1.15;
   color: var(--green);
   letter-spacing: -0.02em;
 }
 
 .result-loading {
-  min-height: 240px;
+  flex: 0 0 auto;
+  min-height: 96px;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px 32px;
-  font-size: 20px;
+  padding: 12px 24px;
+  font-size: 19px;
   font-weight: 700;
   color: var(--muted);
+}
+
+/* 사진이 남는 세로 공간을 정확히 채우고, 비율(2:3)은 그대로 유지 */
+.result-img-box {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 #result-img {
   display: block;
   width: auto;
   height: auto;
+  min-height: 0;
   max-width: 100%;
-  max-height: min(54dvh, 620px);
+  max-height: 100%;
   border-radius: 4px;
   background: #FFFFFF;
   box-shadow: 0 16px 44px rgba(31, 90, 60, 0.22);
@@ -774,7 +868,14 @@ button:focus-visible {
   user-select: auto;
 }
 
+.result-preview .hint {
+  flex: 0 0 auto;
+  font-size: clamp(12px, 1.4vw, 14px);
+  line-height: 1.35;
+}
+
 .result-actions {
+  flex: 0 0 auto;
   width: 100%;
   max-width: 640px;
   display: flex;
@@ -786,35 +887,49 @@ button:focus-visible {
   min-height: 56px;
 }
 
-/* ---------- 결과 화면: 색감 필터 8종 · 프레임 3종 선택 ---------- */
+/* ---------- 결과 화면: 프레임 3종 · 색감 필터 8종 선택 (v1.2 개편) ---------- */
 .result-options {
   width: 100%;
-  padding: 10px 12px 8px;
-  border-radius: 20px;
+  padding: 8px 10px 6px;
+  border-radius: 18px;
   background: #FFFFFF;
   border: 2px solid var(--green-soft);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.opt-group {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
+.options-hint {
+  margin: 0;
+  font-size: clamp(13px, 1.5vw, 15px);
+  font-weight: 700;
+  line-height: 1.3;
+  color: #46544D;
+  text-align: center;
+  word-break: keep-all;
+}
+
+.opt-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
 .opt-label {
   margin: 0;
-  font-size: 15px;
-  font-weight: 800;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: clamp(17px, 2vw, 20px);
+  font-weight: 900;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
   color: var(--green);
 }
 
 .opt-label-soft {
-  margin-left: 4px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--muted);
 }
 
@@ -832,15 +947,30 @@ button:focus-visible {
 .opt-chips-frame .opt-chip {
   flex-direction: row;
   gap: 8px;
-  min-height: 56px;
-  font-size: 13px;
+  min-height: 88px;
+  font-size: clamp(14px, 1.6vw, 16px);
 }
 
 .opt-chips-frame .opt-chip .swatch {
-  width: 26px;
-  height: 34px;
-  border-radius: 6px;
+  width: 58px;
+  height: 87px;
+  border-radius: 5px;
 }
+
+/* 칩 안의 실제 프레임 미리보기 (사진 + 프레임을 축소 합성) */
+.opt-chip .frame-thumb {
+  display: block;
+  width: 58px;
+  height: 87px;
+  border-radius: 5px;
+  border: 2px solid #E3E9E5;
+  background: #FFFFFF;
+  object-fit: contain;
+}
+
+.opt-chip img.frame-thumb-white { border-color: #C9D3CD; }
+.opt-chip img.frame-thumb-green { border-color: #1F5A3C; }
+.opt-chip img.frame-thumb-burgundy { border-color: #7A1F2B; }
 
 .result-btn-row {
   display: flex;
@@ -859,18 +989,19 @@ button:focus-visible {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  min-height: 78px;
-  padding: 6px 3px;
+  gap: 2px;
+  min-height: 72px;
+  min-width: 56px;
+  padding: 4px 3px;
   border-radius: 14px;
   border: 2px solid #E3E9E5;
   background: #FAFBFA;
   color: #3B4A42;
-  font-size: 12px;
+  font-size: clamp(10px, 1.25vw, 12px);
   font-weight: 700;
-  line-height: 1.15;
+  line-height: 1.1;
   text-align: center;
-  transition: transform 0.08s ease, border-color 0.15s ease, background-color 0.15s ease;
+  transition: transform 0.08s ease, border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .opt-chip span {
@@ -912,7 +1043,50 @@ button:focus-visible {
   border-color: var(--green);
   background: var(--green-soft);
   color: var(--green);
-  box-shadow: 0 0 0 3px rgba(31, 90, 60, 0.14);
+  box-shadow: 0 0 0 3px rgba(31, 90, 60, 0.18), 0 4px 12px rgba(31, 90, 60, 0.12);
+}
+
+/* 선택된 칩의 체크 배지 — 한눈에 현재 선택이 보이게 */
+.opt-chip .check {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  z-index: 2;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--green);
+  border: 2px solid #FFFFFF;
+  color: #FFFFFF;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.22);
+}
+
+.opt-chip .check::before {
+  content: "✓";
+}
+
+.opt-chip.on .check {
+  display: flex;
+}
+
+/* 프레임 칩(가로 배치)은 이름 오른쪽에 체크를 붙여 자연스럽게 */
+.opt-chips-frame .opt-chip .check {
+  position: static;
+  margin-left: 2px;
+  width: 22px;
+  height: 22px;
+  font-size: 13px;
+  box-shadow: none;
+}
+
+.opt-chips-frame .opt-chip.on .check {
+  display: flex;
 }
 
 .opt-chip:active {
@@ -932,25 +1106,26 @@ button:focus-visible {
   text-align: center;
 }
 
-/* 가로 아이패드: 미리보기 왼쪽 · 버튼 오른쪽 */
+/* 가로 아이패드: 미리보기 왼쪽 · 선택/버튼 오른쪽 */
 @media (min-width: 900px) and (orientation: landscape) {
   .result-wrap {
     flex-direction: row;
     align-items: center;
     justify-content: center;
-    gap: 36px;
+    gap: 28px;
   }
 
   .result-preview {
-    flex: 0 1 auto;
-  }
-
-  #result-img {
-    max-height: min(80dvh, 780px);
+    flex: 1 1 auto;
+    height: 100%;
+    min-width: 0;
   }
 
   .result-actions {
-    width: min(360px, 34vw);
+    width: min(420px, 41vw);
+    max-height: 100%;
+    max-width: none;
+    justify-content: center;
   }
 
   /* 가로: 좁은 오른쪽 열에 맞춰 필터 칩을 4×2로 */
@@ -958,8 +1133,99 @@ button:focus-visible {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
-  .result-btn-row {
+  /* 가로에서는 프레임 칩을 세로 배치로 — 좁은 열에서 글자·체크가 겹치지 않게 */
+  .opt-chips-frame .opt-chip {
     flex-direction: column;
+    gap: 2px;
+    min-height: 88px;
+    font-size: clamp(13px, 1.5vw, 15px);
+  }
+
+  .opt-chip .frame-thumb,
+  .opt-chips-frame .opt-chip .swatch {
+    width: 44px;
+    height: 66px;
+  }
+
+  .opt-chips-frame .opt-chip .check {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    margin-left: 0;
+  }
+}
+
+/* 안전판 — 아주 낮은 창(노트북 브라우저 등)에서는 잘리지 않게 스크롤 허용 */
+@media (max-height: 680px) {
+  #screen-result {
+    overflow: auto;
+  }
+
+  .result-wrap {
+    height: auto;
+  }
+
+  .result-img-box {
+    min-height: 240px;
+  }
+}
+
+/* ---------+ v1.2: 소리(음소거) 버튼 — 모든 화면 오른쪽 위 고정 ---------+ */
+.sound-btn {
+  position: fixed;
+  top: max(8px, env(safe-area-inset-top));
+  right: max(8px, env(safe-area-inset-right));
+  z-index: 90;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 56px;
+  min-height: 48px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.95);
+  border: 2px solid rgba(31, 90, 60, 0.38);
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.1;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.sound-btn svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+}
+
+.sound-btn.muted {
+  color: #6B5B5B;
+  border-color: rgba(122, 31, 43, 0.42);
+  background: rgba(255, 250, 250, 0.96);
+}
+
+.sound-btn:active {
+  transform: scale(0.96);
+}
+
+/* 가로 화면은 높이가 빠듯해 버튼을 44px(권장 터치 최소)로 살짝 깎아 결과 패널과 겹치지 않게 */
+@media (min-width: 900px) and (orientation: landscape) {
+  .sound-btn {
+    top: max(6px, env(safe-area-inset-top));
+    min-height: 44px;
+    padding: 6px 10px;
+  }
+}
+
+/* 아주 좁은 화면(휴대폰)에서는 사진이 소리 버튼 밑으로 들어가지 않게 위쪽 여백 확보 */
+@media (max-width: 520px) {
+  #screen-result {
+    padding-top: 62px;
   }
 }
 
@@ -1046,6 +1312,22 @@ button:focus-visible {
   </noscript>
 
   <!-- =========================================================================
+       소리 버튼 (v1.2) — 모든 화면 오른쪽 위에 항상 보임.
+       누를 때마다 BGM·셔터음·틱이 모두 꺼지고 다시 켜집니다. 상태는 이 기기에 기억됩니다.
+       ========================================================================= -->
+  <button id="btn-sound" class="sound-btn" type="button" aria-pressed="false" aria-label="소리 끄기" title="소리 끄기">
+    <svg id="sound-icon-on" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path fill="currentColor" d="M4 9.2h3.1L11.6 5.6c.9-.7 2.2-.1 2.2 1v10.8c0 1.1-1.3 1.7-2.2 1L7.1 14.8H4c-.7 0-1.2-.5-1.2-1.2v-3.2c0-.7.5-1.2 1.2-1.2Z"/>
+      <path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" d="M16.4 9.1a4.2 4.2 0 0 1 0 5.8M18.9 6.6a7.7 7.7 0 0 1 0 10.8"/>
+    </svg>
+    <svg id="sound-icon-off" viewBox="0 0 24 24" aria-hidden="true" focusable="false" hidden>
+      <path fill="currentColor" d="M4 9.2h3.1L11.6 5.6c.9-.7 2.2-.1 2.2 1v10.8c0 1.1-1.3 1.7-2.2 1L7.1 14.8H4c-.7 0-1.2-.5-1.2-1.2v-3.2c0-.7.5-1.2 1.2-1.2Z"/>
+      <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="m16.3 9.6 5 4.8M21.3 9.6l-5 4.8"/>
+    </svg>
+    <span id="btn-sound-label">소리 끄기</span>
+  </button>
+
+  <!-- =========================================================================
        1. 시작 화면 — 큰 버튼 하나 (+ 카메라를 못 쓸 때 사진 6장 업로드 대체 경로)
        ========================================================================= -->
   <section id="screen-start" class="screen active" aria-label="시작 화면">
@@ -1081,7 +1363,7 @@ button:focus-visible {
       </div>
     </div>
 
-    <p class="start-foot">v1.1.0 · 사진은 이 기기 안에서만 처리되고 밖으로 전송되지 않아요.</p>
+    <p class="start-foot">v1.2.0 · 사진은 이 기기 안에서만 처리되고 밖으로 전송되지 않아요.</p>
     <input id="upload-input" type="file" accept="image/*" multiple hidden>
   </section>
 
@@ -1089,7 +1371,9 @@ button:focus-visible {
        2. 촬영 화면 — 화면 탭 → 첫 컷 3초, 이후 2초 → 총 6컷 연속 촬영
        ========================================================================= -->
   <section id="screen-capture" class="screen" aria-label="촬영 화면" aria-hidden="true">
-    <video id="camera-video" autoplay playsinline muted></video>
+    <div class="camera-stage">
+      <video id="camera-video" autoplay playsinline muted></video>
+    </div>
 
     <div class="capture-top">
       <button id="btn-capture-home" class="btn-chip" type="button">처음으로</button>
@@ -1108,6 +1392,13 @@ button:focus-visible {
     <div id="countdown" class="countdown" aria-live="assertive" hidden></div>
     <div id="flash" class="flash" aria-hidden="true"></div>
     <div id="flash-text" class="flash-text" aria-hidden="true">찰칵!</div>
+
+    <!-- v1.2 화각(줌) — 촬영 대기 중에만 전환. 미리보기와 저장 사진이 같게 크롭됩니다. -->
+    <div id="shot-bar" class="shot-bar" role="group" aria-label="화각 선택 (와이드·미디움·근접)">
+      <button id="shot-wide" class="shot-btn" type="button" data-zoom-id="wide" aria-pressed="true">와이드</button>
+      <button id="shot-medium" class="shot-btn" type="button" data-zoom-id="medium" aria-pressed="false">미디움</button>
+      <button id="shot-close" class="shot-btn" type="button" data-zoom-id="close" aria-pressed="false">근접</button>
+    </div>
   </section>
 
   <!-- =========================================================================
@@ -1143,19 +1434,21 @@ button:focus-visible {
       <div class="result-preview">
         <h2>완성됐어요!</h2>
         <div id="result-loading" class="result-loading" hidden>사진을 완성하고 있어요…</div>
-        <img id="result-img" alt="완성된 4컷 포토부스 결과 사진" width="1200" height="1800">
-        <p class="hint">사진을 길게 눌러 ‘사진에 추가’로도 저장할 수 있어요.</p>
+        <div class="result-img-box">
+          <img id="result-img" alt="완성된 4컷 포토부스 결과 사진" width="1200" height="1800">
+        </div>
       </div>
 
       <div class="result-actions">
         <div id="result-options" class="result-options">
-          <div class="opt-group">
-            <p class="opt-label">사진 색감<span class="opt-label-soft">8종</span></p>
-            <div id="filter-chips" class="opt-chips" role="radiogroup" aria-label="사진 색감 필터 8종"></div>
-          </div>
+          <p class="options-hint">프레임과 색감을 눌러 바로 바꿀 수 있어요</p>
           <div class="opt-group">
             <p class="opt-label">프레임<span class="opt-label-soft">3종</span></p>
             <div id="frame-chips" class="opt-chips opt-chips-frame" role="radiogroup" aria-label="프레임 3종 (화이트·그린·버건디)"></div>
+          </div>
+          <div class="opt-group">
+            <p class="opt-label">색감<span class="opt-label-soft">8종</span></p>
+            <div id="filter-chips" class="opt-chips" role="radiogroup" aria-label="사진 색감 필터 8종"></div>
           </div>
           <p id="option-status" class="opt-status" role="status" aria-live="polite"></p>
         </div>
@@ -1174,6 +1467,10 @@ button:focus-visible {
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
+  <!-- BGM (v1.2) — 같은 폴더의 assets/bgm.mp3. 실제 경로는 스크립트의 CFG.BGM_ASSET 하나로 관리합니다.
+       첫 사용자 제스처(시작 버튼) 전에는 절대 재생하지 않습니다( iOS 사파리 정책). -->
+  <audio id="bgm" preload="auto" loop playsinline></audio>
+
   <!-- 인쇄 전용 영역: @media print에서 이 요소와 결과 이미지만 4in×6in로 출력 -->
   <div id="print-area" aria-hidden="true">
     <img id="print-img" alt="">
@@ -1181,16 +1478,19 @@ button:focus-visible {
 
   <script>
 /*
- * 좋은나무교회 2026 성탄 포토부스 — v1.1 동작 골격 (photobooth-index.html 단일 파일)
+ * 좋은나무교회 2026 성탄 포토부스 — v1.2 동작 골격 (photobooth-index.html 단일 파일)
  * ---------------------------------------------------------------------------
  * 전체 흐름: 시작 → (권한) → 촬영 6컷(3초/2초 카운트다운) → 4컷 선택(15초 제한)
  *           → 1200×1800 합성(색감 필터·프레임 적용) → 저장/공유 · 4×6 인쇄 · 처음으로
  * v1.1: 결과 화면에서 색감 필터 8종 · 프레임 3종(화이트/그린/버건디)을 탭 한 번으로 바꾸고
  *       같은 캔버스를 다시 합성해 <img>를 갱신합니다(미리보기 = 저장·인쇄 결과물).
+ * v1.2: (1) 셔터음(Web Audio 합성) + 잔잔한 BGM(assets/bgm.mp3, 첫 제스처에서 페이드인)
+ *           (2) 모든 화면 오른쪽 위 소리(음소거) 버튼 — 상태는 이 기기에만 기억
+ *           (3) 결과 화면의 프레임·색감 선택을 크게·확실하게, 스크롤 없이 한 화면에
  * 서버 없음 · 외부 스크립트/API/폰트 없음. 사진은 브라우저 메모리 안에서만 처리되며
- * 어디에도 전송하지 않습니다. 새로고침하면 상태가 모두 사라지고 시작 화면부터 다시 시작합니다.
+ * 어디에도 전송하지 않습니다. 새로고침하면 사진 상태는 모두 사라지고 시작 화면부터 다시 시작합니다.
  *
- * 필요한 파일: 이 HTML 1개 + ./assets/frame-white.png · frame-green.png · frame-burgundy.png
+ * 필요한 파일: 이 HTML 1개 + ./assets/frame-white.png · frame-green.png · frame-burgundy.png · bgm.mp3
  */
 (function () {
   'use strict';
@@ -1199,7 +1499,7 @@ button:focus-visible {
   // 동작 설정 (0-PHOTOBOOTH-SPEC-2026-12-24-v1.md / PHOTOBOOTH-FRAME-BENCH-v1)
   // -------------------------------------------------------------------------
   var CFG = {
-    APP_VERSION: '1.1.0',
+    APP_VERSION: '1.2.0',
 
     // 기본 프레임 자산 (v1.1: 결과 화면에서 화이트/그린/버건디 3종 즉시 전환)
     FRAME_ASSET: './assets/frame-green.png',
@@ -1212,6 +1512,33 @@ button:focus-visible {
     NEXT_COUNTDOWN_SEC: 2,     // 이후 컷 카운트다운 (초)
     SELECTION_LIMIT_SEC: 15,   // 컷 선택 제한 시간 (초) — 초과 시 자동 채움
     FLASH_MS: 180,             // 컷마다 흰색 플래시 시간 (ms)
+
+    /*
+     * v1.2 화각(줌) 3단계 — 미리보기는 CSS scale, 저장은 같은 배율로 중앙 크롭.
+     * (zoom 1.55 = 미리보기·사진 모두 중앙 1/1.55 영역만 사용)
+     */
+    DEFAULT_ZOOM_ID: 'wide',
+
+    /*
+     * v1.2 BGM — 경로·볼륨은 이 값 하나로 관리합니다.
+     * 사용자 지정 곡으로 바꿀 때: assets/bgm.mp3 파일을 같은 이름으로 갈아끼우거나
+     * 아래 BGM_ASSET 경로만 바꾸면 loop·페이드인·음소거가 그대로 동작합니다.
+     */
+    BGM_ASSET: './assets/bgm.mp3',
+    BGM_VOLUME: 0.22,          // 배경음 최종 재생 볼륨 (0.2~0.3 — 대화·안내를 방해하지 않게)
+    BGM_FADE_MS: 1500,         // 시작 페이드인 (ms)
+    BGM_FADE_OUT_MS: 450,      // 음소거·복귀 페이드 (ms)
+
+    /*
+     * v1.2 셔터음 — 외부 오디오 파일 없이 Web Audio로 합성합니다.
+     *  1단(미러 업) 짧고 밝은 '찰' + 2단(셔터) 조금 낮고 둥근 '칵' = 전체 약 130ms
+     */
+    SHUTTER: {
+      burst1Freq: 3200, burst1Q: 0.9, burst1Dur: 0.030, burst1Gain: 0.85,
+      burst2Freq: 1350, burst2Q: 1.2, burst2Dur: 0.070, burst2Gain: 0.65,
+      gapMs: 72
+    },
+    TICK: { freq: 1560, durMs: 38, gain: 0.05 },   // 카운트다운 초읽기 (셔터음에 묻히지 않게 아주 조용히)
 
     // 컷 저장 해상도: 결과 프레임의 컷 칸(542×723px)의 정확히 2배
     CAPTURE: {
@@ -1284,6 +1611,14 @@ button:focus-visible {
     }
   ];
 
+  // 화각(줌) 3단계 — 와이드(1.0) · 미디움(1.25) · 근접(1.55)
+  //  미리보기: video에 scaleX(-1) scale(zoom), 저장: 같은 배율의 중앙 크롭 → 둘이 100% 일치
+  var ZOOMS = [
+    { id: 'wide', name: '와이드', zoom: 1.00 },
+    { id: 'medium', name: '미디움', zoom: 1.25 },
+    { id: 'close', name: '근접', zoom: 1.55 }
+  ];
+
   /*
    * 사진 색감 필터 8종 — C3070 레이저 인쇄 안전 기준
    *  · 채도: 원본 대비 +10% 이내 (따뜻한 톤 필터는 채도를 낮춰서 보정, 최대 +9%)
@@ -1341,6 +1676,7 @@ button:focus-visible {
   var countdownEl = $('countdown');
   var flashEl = $('flash');
   var flashTextEl = $('flash-text');
+  var shotBar = $('shot-bar');
 
   var cutGrid = $('cut-grid');
   var selectTimerEl = $('select-timer');
@@ -1365,8 +1701,15 @@ button:focus-visible {
   var frameChips = $('frame-chips');
   var optionStatus = $('option-status');
 
+  // v1.2 사운드
+  var btnSound = $('btn-sound');
+  var btnSoundLabel = $('btn-sound-label');
+  var soundIconOn = $('sound-icon-on');
+  var soundIconOff = $('sound-icon-off');
+  var bgmEl = $('bgm');
+
   // -------------------------------------------------------------------------
-  // 상태 (메모리 전용 — localStorage / sessionStorage 사용 안 함)
+  // 상태 (사진·선택은 메모리 전용 — localStorage는 소리 켜기/끄기 상태만 저장)
   // -------------------------------------------------------------------------
   var state = {
     screen: 'start',
@@ -1389,8 +1732,10 @@ button:focus-visible {
     resultReady: false,
     frameId: 'green',
     filterId: 'original',
+    zoomId: 'wide',
     rendering: false,
     filterThumbs: {},
+    frameThumbs: {},        // 프레임 칩 미리보기 캐시 (v1.2)
     shareSupported: false,
     wakeLock: null
   };
@@ -1422,6 +1767,205 @@ button:focus-visible {
       img.onerror = function () { resolve(null); };
       img.src = src;
     });
+  }
+
+  // -------------------------------------------------------------------------
+  // 사운드 (v1.2) — 잔잔한 BGM + 셔터음
+  //   · iOS/iPadOS 사파리는 첫 사용자 제스처 없이는 소리를 낼 수 없으므로,
+  //     AudioContext 생성·resume과 BGM play()는 모두 "터치해서 시작" 같은 제스처 안에서만 일어납니다.
+  //   · iOS 사파리는 <audio>.volume 변경이 막혀 있어 BGM 볼륨은 GainNode로 조절합니다
+  //     (MediaElementSource를 만들 수 없는 환경에서는 element volume으로 자동 폴백).
+  // -------------------------------------------------------------------------
+  var MUTE_KEY = 'photobooth.v12.muted';   // 소리 상태만 이 기기에 기억 (사진은 저장하지 않음)
+
+  var audio = {
+    ctx: null,
+    master: null,        // 셔터음·틱 전용 게인 (음소거 시 0)
+    noise: null,         // 두 단 노이즈 버스트에 재사용하는 공용 버퍼
+    bgmSource: null,
+    bgmGain: null,
+    muted: false,
+    bgmStarted: false
+  };
+
+  function readMutedPref() {
+    try { return window.localStorage.getItem(MUTE_KEY) === '1'; } catch (e) { return false; }
+  }
+
+  function writeMutedPref(muted) {
+    try { window.localStorage.setItem(MUTE_KEY, muted ? '1' : '0'); } catch (e) { /* 기억 못 해도 동작 */ }
+  }
+
+  // 결정적 백색 잡음(0.25초) — 같은 자리에서 항상 같은 소리
+  function makeNoiseBuffer(ctx) {
+    var rate = ctx.sampleRate || 44100;
+    var len = Math.max(1, Math.floor(rate * 0.25));
+    var buf = ctx.createBuffer(1, len, rate);
+    var data = buf.getChannelData(0);
+    var seed = 0x2F6E2B1;
+    for (var i = 0; i < len; i++) {
+      seed = (Math.imul(seed, 1103515245) + 12345) | 0;
+      data[i] = ((seed >>> 8) / 8388608) - 1;
+    }
+    return buf;
+  }
+
+  // 제스처 안에서만 호출 — AudioContext 생성/재개 + BGM 라우팅 준비
+  function ensureAudio() {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) { return null; }
+    if (!audio.ctx) {
+      try {
+        var ctx = new AC();
+        audio.ctx = ctx;
+        audio.master = ctx.createGain();
+        audio.master.gain.value = audio.muted ? 0 : 1;
+        audio.master.connect(ctx.destination);
+        audio.noise = makeNoiseBuffer(ctx);
+        if (bgmEl) {
+          try {
+            audio.bgmSource = ctx.createMediaElementSource(bgmEl);
+            audio.bgmGain = ctx.createGain();
+            audio.bgmGain.gain.value = 0;
+            audio.bgmSource.connect(audio.bgmGain);
+            audio.bgmGain.connect(ctx.destination);
+          } catch (e) {
+            audio.bgmGain = null;   // MediaElementSource 불가 → element volume 폴백
+          }
+        }
+      } catch (e) {
+        audio.ctx = null;
+        return null;
+      }
+    }
+    if (audio.ctx.state === 'suspended') {
+      try { audio.ctx.resume(); } catch (e) { /* 다음 제스처에서 다시 시도 */ }
+    }
+    if (audio.master) { audio.master.gain.value = audio.muted ? 0 : 1; }
+    return audio.ctx;
+  }
+
+  function noiseClick(ctx, when, durSec, freq, q, peak) {
+    var src = ctx.createBufferSource();
+    src.buffer = audio.noise;
+    var bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = freq;
+    bp.Q.value = q;
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, when);
+    g.gain.exponentialRampToValueAtTime(peak, when + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0008, when + durSec);
+    src.connect(bp);
+    bp.connect(g);
+    g.connect(audio.master);
+    src.start(when);
+    src.stop(when + durSec + 0.02);
+    src.onended = function () {
+      try { src.disconnect(); bp.disconnect(); g.disconnect(); } catch (e) { /* noop */ }
+    };
+  }
+
+  // "찰칵" — 미러 업 + 셔터 다운 2단 노이즈 버스트 (전체 약 130ms)
+  function playShutter() {
+    if (audio.muted) { return; }
+    var ctx = audio.ctx;
+    if (!ctx || !audio.master || !audio.noise) { return; }
+    if (ctx.state !== 'running') { return; }
+    var s = CFG.SHUTTER;
+    var t = ctx.currentTime + 0.005;
+    noiseClick(ctx, t, s.burst1Dur, s.burst1Freq, s.burst1Q, s.burst1Gain);
+    noiseClick(ctx, t + s.gapMs / 1000, s.burst2Dur, s.burst2Freq, s.burst2Q, s.burst2Gain);
+  }
+
+  // 카운트다운 초읽기 — 셔터음에 묻히지 않을 만큼만
+  function playTick() {
+    if (audio.muted) { return; }
+    var ctx = audio.ctx;
+    if (!ctx || !audio.master) { return; }
+    if (ctx.state !== 'running') { return; }
+    var t = ctx.currentTime + 0.003;
+    var dur = CFG.TICK.durMs / 1000;
+    var osc = ctx.createOscillator();
+    var g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = CFG.TICK.freq;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(CFG.TICK.gain, t + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+    osc.connect(g);
+    g.connect(audio.master);
+    osc.start(t);
+    osc.stop(t + dur + 0.02);
+    osc.onended = function () {
+      try { osc.disconnect(); g.disconnect(); } catch (e) { /* noop */ }
+    };
+  }
+
+  function setBgmLevel(level, ms) {
+    if (audio.bgmGain && audio.ctx) {
+      var param = audio.bgmGain.gain;
+      var now = audio.ctx.currentTime;
+      try {
+        param.cancelScheduledValues(now);
+        param.setValueAtTime(param.value, now);
+        param.linearRampToValueAtTime(level, now + Math.max(0.02, ms / 1000));
+      } catch (e) {
+        param.value = level;
+      }
+      return;
+    }
+    if (bgmEl) {
+      try { bgmEl.volume = level; } catch (e) { /* noop */ }
+    }
+  }
+
+  // 첫 제스처 안에서만 호출 — BGM 시작 + 1.5초 페이드인 (음소거 상태면 무음으로 틀어 둠)
+  function startBgm() {
+    if (!bgmEl || !CFG.BGM_ASSET) { return; }
+    ensureAudio();
+    var target = audio.muted ? 0 : CFG.BGM_VOLUME;
+    if (!audio.bgmStarted) {
+      audio.bgmStarted = true;
+      try { bgmEl.currentTime = 0; } catch (e) { /* noop */ }
+      var p = null;
+      try { p = bgmEl.play(); } catch (e) { p = null; }
+      if (p && typeof p.catch === 'function') {
+        p.catch(function () { audio.bgmStarted = false; });   // 거부되면 다음 제스처에서 재시도
+      }
+      setBgmLevel(0, 20);
+      setBgmLevel(target, CFG.BGM_FADE_MS);
+    } else {
+      setBgmLevel(target, CFG.BGM_FADE_OUT_MS);
+    }
+  }
+
+  function updateSoundButton() {
+    var muted = audio.muted;
+    var label = muted ? '소리 켜기' : '소리 끄기';
+    if (btnSoundLabel) { btnSoundLabel.textContent = label; }
+    if (btnSound) {
+      btnSound.classList.toggle('muted', muted);
+      btnSound.setAttribute('aria-pressed', muted ? 'true' : 'false');
+      btnSound.setAttribute('aria-label', label);
+      btnSound.setAttribute('title', label);
+    }
+    if (soundIconOn) { soundIconOn.hidden = muted; }
+    if (soundIconOff) { soundIconOff.hidden = !muted; }
+  }
+
+  function setMuted(muted) {
+    audio.muted = !!muted;
+    writeMutedPref(audio.muted);
+    if (audio.master) { audio.master.gain.value = audio.muted ? 0 : 1; }   // 셔터음·틱 즉시
+    setBgmLevel(audio.muted ? 0 : CFG.BGM_VOLUME, CFG.BGM_FADE_OUT_MS);
+    updateSoundButton();
+  }
+
+  function toggleSound() {
+    ensureAudio();                      // 제스처 안에서 오디오 잠금 해제
+    setMuted(!audio.muted);
+    showToast(audio.muted ? '소리를 껐어요. 오른쪽 위 버튼을 다시 누르면 켜져요.' : '소리를 켰어요.');
   }
 
   // -------------------------------------------------------------------------
@@ -1560,6 +2104,9 @@ button:focus-visible {
 
   function handleStartClick() {
     if (state.cameraBusy || state.screen !== 'start') { return; }
+    // v1.2: 첫 사용자 제스처 — 여기서만 오디오 잠금 해제 + BGM 시작(1.5초 페이드인)
+    ensureAudio();
+    startBgm();
     hideCameraError();
     acquireWakeLock();
 
@@ -1574,9 +2121,9 @@ button:focus-visible {
     navigator.mediaDevices.getUserMedia({
       audio: false,
       video: {
-        facingMode: { ideal: 'front' },
+        facingMode: { ideal: 'user' },   // v1.2: 웹 표준 값은 'user'(전면·셀카). 'front'는 무시됩니다.
         width: { ideal: 1920 },
-        height: { ideal: 1440 }
+        height: { ideal: 1440 }          // 4:3 표준 — 3:4 뷰파인더와 같이 크롭(확대)을 최소화
       }
     }).then(function (stream) {
       if (session !== state.session) {
@@ -1652,6 +2199,47 @@ button:focus-visible {
     countdownEl.classList.remove('pop');
     flashEl.classList.remove('on');
     flashTextEl.classList.remove('on');
+    setShotLocked(false);
+  }
+
+  // -------------------------------------------------------------------------
+  // 화각(줌) 3단계 — 와이드/미디움/근접
+  // -------------------------------------------------------------------------
+  function getZoomById(id) {
+    for (var i = 0; i < ZOOMS.length; i++) {
+      if (ZOOMS[i].id === id) { return ZOOMS[i]; }
+    }
+    return ZOOMS[0];
+  }
+
+  function applyZoom() {
+    var z = getZoomById(state.zoomId);
+    if (video) {
+      // 거울 모드 유지 + 화각 확대 (중심 기준)
+      video.style.transform = 'scaleX(-1) scale(' + z.zoom + ')';
+    }
+    if (shotBar) {
+      slice.call(shotBar.querySelectorAll('.shot-btn')).forEach(function (btn) {
+        var on = btn.dataset.zoomId === state.zoomId;
+        btn.classList.toggle('on', on);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+  }
+
+  function chooseZoom(id) {
+    if (state.phase !== 'idle' || state.screen !== 'capture') { return; }
+    if (!getZoomById(id) || state.zoomId === id) { return; }
+    state.zoomId = id;
+    applyZoom();
+  }
+
+  function setShotLocked(locked) {
+    if (!shotBar) { return; }
+    shotBar.classList.toggle('locked', !!locked);
+    slice.call(shotBar.querySelectorAll('.shot-btn')).forEach(function (btn) {
+      btn.disabled = !!locked;
+    });
   }
 
   function showCountdown(n) {
@@ -1673,7 +2261,8 @@ button:focus-visible {
 
   // 비디오 프레임 한 장을 목표 비율로 가운데 크롭해 캔버스로 캡처.
   // mirror=true이면 좌우 반전(거울 모드)을 적용한 상태로 저장 → 결과물에도 반전 유지.
-  function captureFrameFromVideo(videoEl, targetW, targetH, mirror) {
+  // zoom>1이면 크롭 영역의 중앙 1/zoom만 사용 — 미리보기(scale)와 같은 영역입니다.
+  function captureFrameFromVideo(videoEl, targetW, targetH, mirror, zoom) {
     var vw = videoEl.videoWidth;
     var vh = videoEl.videoHeight;
     if (!vw || !vh) { return null; }
@@ -1697,6 +2286,17 @@ button:focus-visible {
       sy = (vh - ch) / 2;
     }
 
+    // 화각(줌): 같은 중앙을 기준으로 1/zoom 크기만 사용 (미리보기 CSS scale과 동일)
+    var z = Number(zoom) || 1;
+    if (z > 1) {
+      var zw = cw / z;
+      var zh = ch / z;
+      sx += (cw - zw) / 2;
+      sy += (ch - zh) / 2;
+      cw = zw;
+      ch = zh;
+    }
+
     if (mirror) {
       ctx.translate(targetW, 0);
       ctx.scale(-1, 1);
@@ -1710,6 +2310,7 @@ button:focus-visible {
     state.phase = 'running';
     var session = state.session;
     captureIdle.hidden = true;
+    setShotLocked(true);   // 카운트다운이 시작되면 화각을 잠급니다
     acquireWakeLock();
 
     (function run() {
@@ -1725,6 +2326,7 @@ button:focus-visible {
                 tickChain = tickChain.then(function () {
                   if (session !== state.session) { return; }
                   showCountdown(number);
+                  playTick();
                   return sleep(1000);
                 });
               })(n);
@@ -1733,7 +2335,8 @@ button:focus-visible {
               if (session !== state.session) { return; }
               countdownEl.hidden = true;
               triggerFlash();
-              var cut = captureFrameFromVideo(video, CFG.CAPTURE.width, CFG.CAPTURE.height, CFG.CAPTURE.mirror !== false);
+              playShutter();   // v1.2: 촬영 순간 "찰칵" (Web Audio 합성)
+              var cut = captureFrameFromVideo(video, CFG.CAPTURE.width, CFG.CAPTURE.height, CFG.CAPTURE.mirror !== false, getZoomById(state.zoomId).zoom);
               if (!cut) { throw new Error('video frame unavailable'); }
               state.cuts.push(cut);
               if (dots[index]) { dots[index].classList.add('on'); }
@@ -2011,6 +2614,7 @@ button:focus-visible {
   // 결과 합성: 사진 4칸 → 사진 영역에만 색감 필터 → 프레임 PNG 오버레이
   //   필터를 프레임 위가 아니라 사진 위에만 적용하므로 흰 바탕·하단 띠 글씨는 그대로 둡니다.
   var frameCache = {};   // frameId -> Promise<Image|null>
+  var frameImgReady = {}; // frameId -> Image (로드 완료분 — 썸네일 합성용)
 
   function getFrameById(id) {
     for (var i = 0; i < FRAMES.length; i++) {
@@ -2023,7 +2627,10 @@ button:focus-visible {
     var frame = getFrameById(frameId || state.frameId);
     if (frameCache[frame.id]) { return frameCache[frame.id]; }
     var isFileProtocol = (window.location && window.location.protocol === 'file:');
-    frameCache[frame.id] = isFileProtocol ? Promise.resolve(null) : loadImage(frame.src);
+    frameCache[frame.id] = isFileProtocol ? Promise.resolve(null) : loadImage(frame.src).then(function (img) {
+      if (img) { frameImgReady[frame.id] = img; }
+      return img;
+    });
     return frameCache[frame.id];
   }
 
@@ -2409,6 +3016,7 @@ button:focus-visible {
         label.textContent = filter.name;
         chip.appendChild(img);
         chip.appendChild(label);
+        chip.appendChild(buildCheckBadge());
         chip.addEventListener('click', function () { chooseFilter(filter.id); });
         filterChips.appendChild(chip);
       });
@@ -2422,17 +3030,93 @@ button:focus-visible {
         chip.setAttribute('role', 'radio');
         chip.setAttribute('aria-checked', 'false');
         chip.setAttribute('aria-label', '프레임 ' + frame.name);
+
+        // 실제 프레임을 축소 합성한 미리보기 (어떤 프레임인지 한눈에)
+        var thumb = document.createElement('img');
+        thumb.className = 'frame-thumb frame-thumb-' + frame.id;
+        thumb.alt = '';
+        thumb.draggable = false;
+
+        // 캔버스를 아예 못 쓰는 환경을 위한 색 스와치 폴백
         var swatch = document.createElement('span');
         swatch.className = 'swatch swatch-' + frame.id;
+
         var label = document.createElement('span');
         label.textContent = frame.name;
+
+        thumb.hidden = true;
+        function drawThumb() {
+          var url = buildFrameThumb(frame.id);
+          if (url) {
+            thumb.src = url;
+            thumb.hidden = false;
+            swatch.hidden = true;
+          }
+        }
+        drawThumb();
+        getFrameImage(frame.id).then(function (img) {
+          if (!img) { return; }   // PNG 없음(file:// 등) — 띠 색만 그린 미리보기 유지
+          state.frameThumbs['frame:' + frame.id] = null;   // PNG 로드 후 다시 그림
+          drawThumb();
+        });
+
+        chip.appendChild(thumb);
         chip.appendChild(swatch);
         chip.appendChild(label);
+        chip.appendChild(buildCheckBadge());
         chip.addEventListener('click', function () { chooseFrame(frame.id); });
         frameChips.appendChild(chip);
       });
     }
     renderOptionState();
+  }
+
+  function buildCheckBadge() {
+    var check = document.createElement('span');
+    check.className = 'check';
+    check.setAttribute('aria-hidden', 'true');
+    return check;
+  }
+
+  // 프레임 칩 미리보기 — 지금 고른 첫 컷을 4칸에 넣고 프레임 PNG를 씌운 작은 합성
+  function buildFrameThumb(frameId) {
+    var key = 'frame:' + frameId;
+    if (state.frameThumbs[key]) { return state.frameThumbs[key]; }
+    var frame = getFrameById(frameId);
+    var cut = state.cuts[state.finalOrder[0]] || state.cuts[0];
+    var W = 92, H = 138;
+    var canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    var ctx = canvas.getContext('2d');
+    if (!ctx) { return ''; }
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, W, H);
+    var kx = W / FRAME.width;
+    var ky = H / FRAME.height;
+    for (var i = 0; i < FRAME.photoSlots.length; i++) {
+      var slot = FRAME.photoSlots[i];
+      var dx = Math.round(slot.x * kx), dy = Math.round(slot.y * ky);
+      var dw = Math.round(slot.w * kx), dh = Math.round(slot.h * ky);
+      if (cut) {
+        drawCover(ctx, cut, cut.width, cut.height, dx, dy, dw, dh);
+      } else {
+        ctx.fillStyle = '#E7EDEA';
+        ctx.fillRect(dx, dy, dw, dh);
+      }
+    }
+    var frameImg = frameImgReady[frame.id];
+    if (frameImg) {
+      ctx.drawImage(frameImg, 0, 0, W, H);
+    } else {
+      // 프레임 PNG를 아직 못 읽은 경우 — 하단 띠만 해당 프레임 색으로
+      ctx.fillStyle = frame.accent;
+      ctx.fillRect(Math.round(46 * kx), Math.round(1600 * ky), Math.round(1108 * kx), Math.round(154 * ky));
+    }
+    var url = '';
+    try { url = canvas.toDataURL('image/jpeg', 0.9); } catch (e) { url = ''; }
+    state.frameThumbs[key] = url;
+    return url;
   }
 
   function renderOptionState() {
@@ -2612,7 +3296,10 @@ button:focus-visible {
     state.rendering = false;
     state.frameId = CFG.DEFAULT_FRAME_ID;
     state.filterId = CFG.DEFAULT_FILTER_ID;
+    state.zoomId = CFG.DEFAULT_ZOOM_ID;
+    applyZoom();
     state.filterThumbs = {};
+    state.frameThumbs = {};
     renderToken += 1;
     state.shareSupported = false;
     if (state.resultUrl) {
@@ -2672,6 +3359,9 @@ button:focus-visible {
 
     btnUpload.addEventListener('click', function () {
       if (state.uploadBusy) { return; }
+      // 업로드 경로도 사용자 제스처 — 여기서 BGM을 켭니다.
+      ensureAudio();
+      startBgm();
       uploadInput.click();
     });
     uploadInput.addEventListener('change', function (e) {
@@ -2683,11 +3373,23 @@ button:focus-visible {
       resetAll();
     });
     captureScreen.addEventListener('click', function (e) {
-      if (e.target && e.target.closest && e.target.closest('#btn-capture-home')) { return; }
+      if (e.target && e.target.closest && (e.target.closest('#btn-capture-home') || e.target.closest('.shot-bar'))) { return; }
       if (state.phase === 'idle' && state.screen === 'capture') {
+        ensureAudio();
         startCaptureSequence();
       }
     });
+
+    // v1.2: 화각(줌) 3단계 — 촬영 대기 중에만
+    shotBar.addEventListener('click', function (e) {
+      var btn = (e.target && e.target.closest) ? e.target.closest('.shot-btn') : null;
+      if (!btn) { return; }
+      e.stopPropagation();
+      chooseZoom(btn.dataset.zoomId);
+    });
+
+    // v1.2: 소리 켜기/끄기 — BGM·셔터음·틱 모두 한 번에
+    btnSound.addEventListener('click', toggleSound);
 
     btnKeep.addEventListener('click', function () {
       finishSelection('button');
@@ -2718,10 +3420,19 @@ button:focus-visible {
   }
 
   function init() {
+    // v1.2: 소리 상태는 이 기기에 기억된 값을 그대로 복원 (새로고침해도 유지)
+    audio.muted = readMutedPref();
+    updateSoundButton();
+    if (bgmEl && CFG.BGM_ASSET) {
+      bgmEl.setAttribute('preload', 'auto');
+      bgmEl.loop = true;
+      bgmEl.src = CFG.BGM_ASSET;   // 실제 재생은 첫 제스처부터
+    }
     buildDots();
     bindEvents();
     preloadFrame();
     resetAll();
+    applyZoom();
   }
 
   if (document.readyState === 'loading') {
