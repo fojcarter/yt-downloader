@@ -61,6 +61,10 @@
              display:none;align-items:center;justify-content:center;}
   .cell.picked .num{display:flex;}
 
+  #filters{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
+  .fbtn{border:2px solid rgba(242,233,216,.35);background:transparent;color:var(--cream);
+        border-radius:999px;padding:12px 20px;font-size:15px;font-weight:600;cursor:pointer;}
+  .fbtn.on{border-color:var(--gold);background:var(--gold);color:#20180a;}
   #resultCanvas{max-height:64vh;max-width:92vw;width:auto;height:auto;
                 box-shadow:0 18px 60px rgba(0,0,0,.55);border-radius:6px;background:#fff;}
   .row{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;}
@@ -107,6 +111,7 @@
     <div class="sub" style="opacity:.9">네 컷을 골라 주세요</div>
     <div id="pickTimer">15</div>
     <div id="pickGrid"></div>
+    <div id="filters"></div>
     <button class="btn gold" id="btnPickDone">이대로</button>
   </section>
 
@@ -116,6 +121,7 @@
       <button class="btn ghost" id="btnRetake">다시 찍기</button>
       <button class="btn" id="btnSave">저장 / 에어드롭</button>
       <button class="btn gold" id="btnPrint">인쇄</button>
+      <button class="btn ghost" id="btnHome">처음으로</button>
     </div>
   </section>
 
@@ -133,6 +139,7 @@
   var CUT_W = 542, CUT_H = 723;            // 컷 1장 (3:4)
   var BLOCK_TOP = 46, BAND_H = 238;        // 사진 블록 시작 / 하단 띠
   var COLS = 2, ROWS = 2, CELLS = 4;      // 결과 칸 수
+  var EVENT_DATE = '2026.12.24';           // 행사일 고정 (사용일 아님)
   var TAKE = 6;                            // 찍는 장 수
   var PICK_SECONDS = 15;                   // 선택 제한 시간
 
@@ -152,6 +159,47 @@
   function wait(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
 
   function cellSize(){ return { w: CUT_W, h: CUT_H }; }
+
+  // 필터: 미리보기는 CSS, 결과물은 픽셀 연산(캔버스 filter 미지원 기기 대비)
+  var FILTERS = [
+    { name:'원본',   css:'none' },
+    { name:'밝게',   css:'brightness(1.12)' },
+    { name:'어둡게', css:'brightness(0.9)' },
+    { name:'흑백',   css:'grayscale(1) contrast(1.05)' }
+  ];
+  var curFilter = 0;
+
+  function buildFilterButtons(){
+    var box = el('filters'); box.innerHTML = '';
+    FILTERS.forEach(function(f, i){
+      var b = document.createElement('button');
+      b.className = 'fbtn' + (i === curFilter ? ' on' : '');
+      b.textContent = f.name;
+      b.addEventListener('click', function(){ curFilter = i; buildFilterButtons(); paintFilterPreview(); });
+      box.appendChild(b);
+    });
+  }
+  function paintFilterPreview(){
+    var cells = el('pickGrid').children;
+    for (var i = 0; i < cells.length; i++){
+      var img = cells[i].querySelector('img');
+      if (img) img.style.filter = FILTERS[curFilter].css;
+    }
+  }
+  function applyFilterRect(x, y, w, h, idx){
+    if (idx === 0) return;
+    var data = ctx.getImageData(x, y, w, h), d = data.data;
+    for (var i = 0; i < d.length; i += 4){
+      if (idx === 1){ d[i] += 26; d[i+1] += 26; d[i+2] += 22; }
+      else if (idx === 2){ d[i] *= 0.86; d[i+1] *= 0.86; d[i+2] *= 0.86; }
+      else if (idx === 3){
+        var g = d[i]*0.299 + d[i+1]*0.587 + d[i+2]*0.114;
+        g = (g - 128) * 1.05 + 128;
+        d[i] = d[i+1] = d[i+2] = g;
+      }
+    }
+    ctx.putImageData(data, x, y);
+  }
 
   function openCamera(){
     if (stream) return Promise.resolve(stream);
@@ -188,7 +236,7 @@
       (function(num){
         p = p.then(function(){
           box.textContent = num; box.classList.add('show');
-          return wait(620).then(function(){ box.classList.remove('show'); return wait(150); });
+          return wait(860).then(function(){ box.classList.remove('show'); return wait(140); });
         });
       })(i);
     }
@@ -268,7 +316,9 @@
       cell.addEventListener('click', function(){ togglePick(i); });
       grid.appendChild(cell);
     });
+    buildFilterButtons();
     paintPicks();
+    paintFilterPreview();
     show('scr-pick');
     startPickTimer();
   }
@@ -327,7 +377,7 @@
       var src = shots[picked[i]];
       var col = i % COLS, row = Math.floor(i / COLS);
       var x = M + col*(CUT_W+GAP), y = BLOCK_TOP + row*(CUT_H+GAP);
-      if (src) ctx.drawImage(src, x, y, CUT_W, CUT_H);
+      if (src){ ctx.drawImage(src, x, y, CUT_W, CUT_H); applyFilterRect(x, y, CUT_W, CUT_H, curFilter); }
       else { ctx.fillStyle = '#ebebe6'; ctx.fillRect(x,y,CUT_W,CUT_H); }
     }
 
@@ -345,8 +395,7 @@
     // 날짜 (9~10pt 상당)
     ctx.fillStyle = '#1A1A1A';
     ctx.font = '500 40px -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
-    var d = new Date(), pad = function(n){ return (n<10?'0':'')+n; };
-    ctx.fillText('2026.'+pad(d.getMonth()+1)+'.'+pad(d.getDate()), cx, bandTop + 106);
+    ctx.fillText(EVENT_DATE, cx, bandTop + 106);
   }
 
   function star(x, y, r){
@@ -374,17 +423,17 @@
       a.href = url; a.download = name;
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function(){ URL.revokeObjectURL(url); }, 20000);
-    }, 'image/jpeg', 0.94);
+    }, 'image/png');
   }
 
   function printImage(){
-    el('printImg').src = canvas.toDataURL('image/jpeg', 0.95);
+    el('printImg').src = canvas.toDataURL('image/png');
     setTimeout(function(){ window.print(); }, 300);
   }
 
   /* ---------- 이벤트 ---------- */
   el('btnStart').addEventListener('click', function(){
-    retakesLeft = 1;
+    retakesLeft = 1; curFilter = 0;
     el('busy').style.display = 'flex';
     openCamera().then(function(){
       el('busy').style.display = 'none';
@@ -422,6 +471,28 @@
 
   el('btnSave').addEventListener('click', saveImage);
   el('btnPrint').addEventListener('click', printImage);
+
+  function goHome(){
+    shooting = false; shots = []; picked = [];
+    clearInterval(pickTimer);
+    retakesLeft = 1; curFilter = 0;
+    el('busy').style.display = 'none';
+    show('scr-start');
+    buildDots();
+  }
+  el('btnHome').addEventListener('click', goHome);
+
+  // 화면 잠금·전환 뒤 카메라가 죽었으면 되살린다
+  function ensureLive(){
+    if (!stream) return Promise.resolve();
+    var dead = stream.getVideoTracks().some(function(t){ return t.readyState === 'ended'; });
+    if (!dead) return Promise.resolve();
+    stream = null;
+    return openCamera().catch(function(){});
+  }
+  document.addEventListener('visibilitychange', function(){
+    if (!document.hidden) ensureLive();
+  });
 
   window.addEventListener('beforeunload', function(){
     if (stream) stream.getTracks().forEach(function(t){ t.stop(); });
