@@ -7447,6 +7447,7 @@ body[data-cut-guide="preview"] .cut-guide-overlay {
     var host = frameGrid.parentNode;
     var cards = frameGrid.querySelectorAll('.frame-card');
     if (!host || !cards.length) { return; }
+    frameGrid.classList.remove('compact');
     frameGrid.style.maxWidth = '';
     var csHost = window.getComputedStyle(host);
     var padX = (parseFloat(csHost.paddingLeft) || 0) + (parseFloat(csHost.paddingRight) || 0);
