@@ -1,5 +1,7 @@
 <!DOCTYPE html>
 <!-- 좋은나무교회 2026-12-24 성탄 행사 포토부스 v1.9.5-test — 자체 완결형 단일 HTML (외부 스크립트/API/폰트 없음)
+     v1.9.5-hotfix (모바일 카드 폭): 폰 세로 2열에서 5종 이상(카툰 6 등)은 카드 폭을 줄이지 않고 세로 스크롤,
+       카드 최소 폭 130px 하한 + #screen-frames .step-body overflow-y:auto
      v1.9.5 (테스트 버전 · 별도 폴더):
        · 신규 카툰 프레임 4종: 18 GREEN JESUS · 19 RED JESUS · 20 RED SANTA 2026 · 21 PINK FAMILY
          (원본 카툰의 캐릭터·말풍선·문구·배경·비율 그대로 유지, 큰 흰 사진 창 4개만 연결요소 마스크로 투명 · 말풍선·캐릭터 흰색·20번 눈 언덕·눈 점은 불투명 유지)
@@ -889,8 +891,13 @@ button:focus-visible {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  justify-content: safe center;
-  overflow: hidden;
+  justify-content: flex-start;
+  /* v1.9.5-hotfix — 6종(3행) 등은 한 화면에 억지로 축소하지 않고 세로 스크롤로 내려 봅니다.
+     세로 가운데 정렬은 .frame-grid 의 margin:auto 가 맡아, 내용이 넘칠 때는 위쪽이 잘리지 않습니다. */
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
   padding: clamp(6px, 1.2vh, 12px) max(clamp(14px, 3vw, 26px), env(safe-area-inset-right)) clamp(4px, 1vh, 8px) max(clamp(14px, 3vw, 26px), env(safe-area-inset-left));
 }
 
@@ -902,7 +909,9 @@ button:focus-visible {
   gap: clamp(6px, 1.4vw, 12px);
   width: 100%;
   max-width: 960px;
-  margin: 0 auto;
+  /* v1.9.5-hotfix — 남는 높이는 위아래 자동 여백으로 가운데 정렬,
+     내용이 넘치면 자동 여백이 0이 되어 맨 위부터 스크롤됩니다. */
+  margin: auto;
 }
 
 .frame-card {
@@ -7430,7 +7439,9 @@ body[data-cut-guide="preview"] .cut-guide-overlay {
   }
 
   /* v1.9.0 — 탭 안 4장이 스크롤 없이 한 화면에 들어오도록 카드 폭을 실측해 줄입니다.
-     (카드 아트는 2:3 비율이라 폭이 줄면 높이도 함께 줄어듭니다) */
+     (카드 아트는 2:3 비율이라 폭이 줄면 높이도 함께 줄어듭니다)
+     v1.9.5-hotfix — 폰 세로 2열에서 5종 이상(카툰 6 등)은 3행을 한 화면에 우겨넣지 않고
+     정상 2열 폭 그대로 세로 스크롤되게 두며, 어떤 경우에도 카드 폭이 130px 아래로 줄지 않습니다. */
   function layoutFrameGrid() {
     if (!frameGrid) { return; }
     var host = frameGrid.parentNode;
@@ -7445,19 +7456,29 @@ body[data-cut-guide="preview"] .cut-guide-overlay {
     var cs = window.getComputedStyle(frameGrid);
     var cols = cs.gridTemplateColumns ? cs.gridTemplateColumns.split(' ').length : 1;
     var gap = parseFloat(cs.rowGap) || 0;
-    var rows = Math.ceil(cards.length / cols);
     var rect = cards[0].getBoundingClientRect();
+    // 화면이 숨겨져 있어 실측이 0인 경우(진입 직전 빌드)에는 아무것도 바꾸지 않습니다.
+    if (!rect.width || !rect.height) { return; }
+    var minCardW = 130;
+    var minGridW = Math.ceil(Math.min(availW, minCardW * cols + gap * (cols - 1)));
+    // v1.9.5-hotfix — 폰 세로(2열 이하)에서 5장 이상이면 축소하지 않습니다.
+    // (2열 정상 폭 유지 + step-body 세로 스크롤로 내려 봅니다)
+    if (cards.length > 4 && cols <= 2) { return; }
+    var rows = Math.ceil(cards.length / cols);
     var needs = rect.height * rows + gap * (rows - 1);
     if (needs <= availH + 0.5) { return; }
     for (var pass = 0; pass < 6 && needs > availH + 0.5; pass++) {
       var allowed = (availH - gap * (rows - 1)) / rows;
       var ratio = Math.max(0.3, allowed / rect.height);
       var maxW = Math.min(rect.width * ratio, (availW - gap * (cols - 1)) / cols);
-      frameGrid.style.maxWidth = Math.floor(maxW * cols + gap * (cols - 1)) + 'px';
+      maxW = Math.max(minCardW, maxW);
+      var gridW = Math.max(minGridW, Math.floor(maxW * cols + gap * (cols - 1)));
+      if (frameGrid.style.maxWidth === gridW + 'px') { break; }
+      frameGrid.style.maxWidth = gridW + 'px';
       rect = cards[0].getBoundingClientRect();
       needs = rect.height * rows + gap * (rows - 1);
     }
-    // v1.9.1 — 그래도 남는 높이(긴 이름 두 줄 등)는 «compact» 로 카드 아트만 살짝 줄여 스크롤 0
+    // v1.9.1 — 그래도 남는 높이(긴 이름 두 줄 등)는 «compact» 로 카드 아트만 살짝 줄입니다
     if (host.scrollHeight > host.clientHeight + 1) {
       frameGrid.classList.add('compact');
       rect = cards[0].getBoundingClientRect();
@@ -7467,7 +7488,10 @@ body[data-cut-guide="preview"] .cut-guide-overlay {
           var allowed2 = (availH - gap * (rows - 1)) / rows;
           var ratio2 = Math.max(0.28, allowed2 / rect.height);
           var maxW2 = Math.min(rect.width * ratio2, (availW - gap * (cols - 1)) / cols);
-          frameGrid.style.maxWidth = Math.floor(maxW2 * cols + gap * (cols - 1)) + 'px';
+          maxW2 = Math.max(minCardW, maxW2);
+          var gridW2 = Math.max(minGridW, Math.floor(maxW2 * cols + gap * (cols - 1)));
+          if (frameGrid.style.maxWidth === gridW2 + 'px') { break; }
+          frameGrid.style.maxWidth = gridW2 + 'px';
           rect = cards[0].getBoundingClientRect();
           needs = rect.height * rows + gap * (rows - 1);
         }
